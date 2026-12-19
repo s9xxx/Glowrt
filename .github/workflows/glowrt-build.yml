@@ -23,7 +23,7 @@ on:
         default: Glowrt-25.12
         type: string
       vendor_pack:
-        description: 私有设备包 slug（devices-pack/<slug>），留空表示普通机型
+        description: 私有设备包 slug（selef/<slug>），留空表示普通机型
         required: false
         default: ''
         type: string
@@ -169,7 +169,7 @@ jobs:
             ! -name '*.revert.patch' ! -name '*.bin.patch' -print0 2>/dev/null \
             | sort -z | xargs -0 -r -n1 patch -d . --no-backup-if-mismatch -p1 -F 1 || true
 
-          # 私有设备包注入（Kwrt/lede devices-pack）：仅 vendor_* 配方需要
+          # 私有设备包注入（Kwrt/lede selef）：仅 vendor_* 配方需要
           if [ -n "${VENDOR_PACK:-}" ]; then
             bash devices/common/vendor-pack.sh inject . "$VENDOR_PACK" "${VENDOR_PATCH_LEVEL:-none}"
             echo "[ok] 私有设备包 $VENDOR_PACK 已注入"

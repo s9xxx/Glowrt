@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 devices-pack/<slug> 注入 OpenWrt 源码树（幂等）。
+"""把 selef/<slug> 注入 OpenWrt 源码树（幂等）。
 
 用法: python3 scripts/apply-pack.py <源码根目录> <slug>
 """
@@ -80,9 +80,9 @@ def main():
         print("用法: apply-pack.py <srcdir> <slug>")
         return 1
     root, slug = os.path.abspath(sys.argv[1]), sys.argv[2]
-    # Glowrt 移植：直接基于传入的源码根目录定位 devices-pack，
+    # Glowrt 移植：直接基于传入的源码根目录定位 selef，
     # 与脚本自身所在目录解耦（脚本位于 devices/common/）。
-    pack = os.path.join(root, "devices-pack", slug)
+    pack = os.path.join(root, "selef", slug)
     if not os.path.isdir(pack):
         print("[ERROR] 找不到设备包 %s" % pack)
         return 1

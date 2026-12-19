@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 devices-pack/<slug> 注入 OpenWrt 源码树（幂等）。
+"""把 selef/<slug> 注入 OpenWrt 源码树（幂等）。
 
 用法: python3 scripts/apply-pack.py <源码根目录> <slug>
 """
@@ -81,7 +81,7 @@ def main():
         return 1
     root, slug = os.path.abspath(sys.argv[1]), sys.argv[2]
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    pack = os.path.join(here, "devices-pack", slug)
+    pack = os.path.join(here, "selef", slug)
     if not os.path.isdir(pack):
         print("[ERROR] 找不到设备包 %s" % pack)
         return 1

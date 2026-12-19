@@ -1,8 +1,8 @@
 #!/bin/bash
 # =============================================================================
-# Glowrt · 私有设备包（Kwrt/lede devices-pack）注入引擎
+# Glowrt · 私有设备包（Kwrt/lede selef）注入引擎
 # -----------------------------------------------------------------------------
-# 把 devices-pack/<slug> 里的私有资产叠加到原生 OpenWrt 源码树：
+# 把 selef/<slug> 里的私有资产叠加到原生 OpenWrt 源码树：
 #   1) apply-pack.py：铺开私有 DTS / files(网口映射+WiFi固件) / filogic.mk 设备定义
 #   2) rtl837x / 私有 kernel patch（可选，来自 devices/vendor-patches/）
 #   3) config.fragment：机型选择 + WiFi 包（kmod-mt79xx / wpad / wifi-scripts）
@@ -27,8 +27,8 @@ case "$CMD" in
     PATCH_LEVEL="${4:-none}"   # none | minimal | all
     [ -n "$SLUG" ] || die "缺少 slug"
     COMMON="$TOP/devices/common"
-    PACK="$TOP/devices-pack/$SLUG"
-    [ -d "$PACK" ] || die "找不到 devices-pack/$SLUG"
+    PACK="$TOP/selef/$SLUG"
+    [ -d "$PACK" ] || die "找不到 selef/$SLUG"
     [ -f "$COMMON/apply-pack.py" ] || die "找不到 devices/common/apply-pack.py"
 
     # 1) 主注入：DTS + mk.fragment + files overlay
@@ -73,7 +73,7 @@ case "$CMD" in
     TOP="$(cd "${2:-.}" && pwd)"
     SLUG="${3:-}"
     CFG="${4:-$TOP/.config}"
-    FRAG="$TOP/devices-pack/$SLUG/config.fragment"
+    FRAG="$TOP/selef/$SLUG/config.fragment"
     [ -f "$FRAG" ] || die "找不到 $FRAG"
     log "校验 WiFi 包（来自 $SLUG/config.fragment）"
     missing=0
