@@ -496,6 +496,11 @@ cmd_verify() {
   [ -f files/etc/uci-defaults/zzz-zero-defaults ] || { echo "::error::[zero-common] zzz-zero-defaults 缺失"; missing=1; }
   grep -q "luci-static/${THEME}" files/etc/uci-defaults/zzz-zero-defaults || { echo "::error::[zero-common] 默认主题不是 ${THEME}"; missing=1; }
   grep -q 'luci.main.lang' files/etc/uci-defaults/zzz-zero-defaults || { echo "::error::[zero-common] 强制语言缺失"; missing=1; }
+  # WiFi 品牌 SSID 校验：mac80211.uc 已注入按 band 的品牌 SSID
+  if [ -f "$TOP/package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc" ]; then
+    grep -q 'glowrt_ssid' "$TOP/package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc" \
+      || { echo "::error::[zero-common] WiFi 品牌 SSID 未注入 mac80211.uc"; missing=1; }
+  fi
   # 管理后台校验：LAN IP + root 密码 hash
   if [ -n "$ADMIN_IP" ]; then
     grep -q "lan) ipad=\"${ADMIN_IP}\"" "$TOP/package/base-files/files/bin/config_generate" \
