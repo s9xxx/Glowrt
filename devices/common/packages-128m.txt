@@ -1,0 +1,15 @@
+# 仅闪存 >= 128M 的设备通过 DEVICE_PACKAGES 注入，避免小闪存镜像超限
+# 与 inject-extra-128m.py 的 BASE 列表保持一致
+luci-app-store
+taskd
+luci-lib-taskd
+luci-lib-xterm
+xz-utils
+luci-app-ttyd
+luci-i18n-ttyd-zh-cn
+luci-nginx
+-uhttpd
+-uhttpd-mod-ubus
+
+# 可选（源码树存在时才注入）
+luci-i18n-store-zh-cn

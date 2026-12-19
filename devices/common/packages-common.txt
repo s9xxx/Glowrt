@@ -1,0 +1,25 @@
+# 所有 Glowrt 镜像都预装（小闪存也可容纳）
+# 包格式：IPK/opkg（不使用 APK）
+opkg
+# Web 后台核心
+luci
+luci-base
+luci-compat
+luci-mod-admin-full
+rpcd
+uhttpd
+uhttpd-mod-ubus
+
+# argon 主题与配置插件
+luci-theme-argon
+luci-app-argon-config
+luci-i18n-argon-config-zh-cn
+
+# 中文语言包
+luci-i18n-base-zh-cn
+luci-i18n-ttyd-zh-cn
+
+# quickstart 首页
+quickstart
+luci-app-quickstart
+luci-lua-runtime
