@@ -204,30 +204,38 @@ PY
 
 cmd_admin() {
   log "设置管理后台：IP=${ADMIN_IP:-未配置} 用户=${ADMIN_USER} 密码=${ADMIN_PASS:-未配置}"
-  # 没有配置 ADMIN_IP/ADMIN_PASS 时不做任何改动（向后兼容旧机型）
-  if [ -z "$ADMIN_IP" ] && [ -z "$ADMIN_PASS" ]; then
-    return 0
-  fi
+  # 向后兼容：IP/密码未配置时各自跳过（下方有空值保护），主机名始终应用为 BRAND。
 
-  # ---- 1) 强制 LAN 口管理地址：改写 config_generate 的默认 IP ----
+  # ---- 1) 强制 LAN 口管理地址 + 系统主机名：改写 config_generate ----
   # 该脚本在首启由 preinit/82_config_generate 调用生成 /etc/config/network。
   # 采用强制覆盖（把整行 lan) ipad=... 替换），无论 board.json 是否带 ipaddr 都锁定。
   local cg="$TOP/package/base-files/files/bin/config_generate"
-  [ -n "$ADMIN_IP" ] && [ -f "$cg" ] && python3 - "$cg" "$ADMIN_IP" <<'PY'
+  [ -f "$cg" ] && python3 - "$cg" "$ADMIN_IP" "$BRAND" <<'PY'
 import io, re, sys
-path, ip = sys.argv[1], sys.argv[2]
+path, ip, brand = sys.argv[1], sys.argv[2], sys.argv[3]
 s = io.open(path, encoding='utf-8', errors='replace').read()
-old = 'lan) ipad=${ipaddr:-"192.168.1.1"} ;;'
-new = 'lan) ipad="%s" ;;' % ip
-if old in s:
-    s = s.replace(old, new, 1)
-elif ('lan) ipad="%s" ;;' % ip) not in s:
-    # 上游改了写法时，兜底：在 lan) 分支内强制赋值
-    s, n = re.subn(r'(lan\) ipad=\$\{ipaddr:-[^}]*\})', 'lan) ipad="%s" /* Glowrt */' % ip, s, count=1)
-    if n == 0:
-        print('::warning::[zero-common] config_generate 未匹配 lan 默认 IP，后台地址可能未改')
+# ---- 1) LAN 口管理地址 ----
+if ip:
+    old = 'lan) ipad=${ipaddr:-"192.168.1.1"} ;;'
+    new = 'lan) ipad="%s" ;;' % ip
+    if old in s:
+        s = s.replace(old, new, 1)
+    elif ('lan) ipad="%s" ;;' % ip) not in s:
+        # 上游改了写法时，兜底：在 lan) 分支内强制赋值
+        s, n = re.subn(r'(lan\) ipad=\$\{ipaddr:-[^}]*\})', 'lan) ipad="%s" /* Glowrt */' % ip, s, count=1)
+        if n == 0:
+            print('::warning::[zero-common] config_generate 未匹配 lan 默认 IP，后台地址可能未改')
+    print('[zero-common] config_generate LAN IP -> %s' % ip)
+# ---- 2) 系统主机名：OpenWrt/ImmortalWrt -> BRAND（状态页「主机名」）----
+# 上游写法：set system.@system[-1].hostname='OpenWrt'（immortalwrt 为 'ImmortalWrt'）。
+# 用通用正则覆盖两种默认值 + 已品牌化值，幂等。
+s, n = re.subn(r"(set system\.@system\[-1\]\.hostname=')[^']*(')", r'\g<1>%s\g<2>' % brand, s)
+# 防止 board.json 里若带 hostname 字段在首启又把默认值覆盖掉：把该覆盖语句改为写入 BRAND。
+s = re.sub(r'(uci -q set "system\.@system\[-1\]\.hostname=)\$hostname(")',
+           r'\g<1>%s\g<2>' % brand, s)
+if n:
+    print('[zero-common] config_generate hostname -> %s' % brand)
 io.open(path, 'w', encoding='utf-8', newline='\n').write(s)
-print('[zero-common] config_generate LAN IP -> %s' % ip)
 PY
 
   # ---- 2) 写 root 密码到 shadow（MD5-crypt hash）----
@@ -501,11 +509,13 @@ cmd_verify() {
     grep -q 'glowrt_ssid' "$TOP/package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc" \
       || { echo "::error::[zero-common] WiFi 品牌 SSID 未注入 mac80211.uc"; missing=1; }
   fi
-  # 管理后台校验：LAN IP + root 密码 hash
+  # 管理后台校验：LAN IP + 主机名 + root 密码 hash
   if [ -n "$ADMIN_IP" ]; then
     grep -q "lan) ipad=\"${ADMIN_IP}\"" "$TOP/package/base-files/files/bin/config_generate" \
       || { echo "::error::[zero-common] 后台地址未生效（config_generate 非 ${ADMIN_IP}）"; missing=1; }
   fi
+  grep -q "hostname='${BRAND}'" "$TOP/package/base-files/files/bin/config_generate" \
+    || { echo "::error::[zero-common] 主机名未生效（config_generate 非 ${BRAND}）"; missing=1; }
   if [ -n "$ADMIN_PASS_HASH" ]; then
     grep -q "^${ADMIN_USER}:${ADMIN_PASS_HASH}:" "$TOP/package/base-files/files/etc/shadow" \
       || { echo "::error::[zero-common] ${ADMIN_USER} 密码未生效（shadow 未写入 hash）"; missing=1; }
