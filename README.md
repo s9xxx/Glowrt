@@ -20,10 +20,19 @@
 
 ## 🖼️ 界面预览
 
+### 登录界面
+
 ![Glowrt 登录界面](docs/images/glowrt-login-ui.svg)
 
-![Glowrt 后台首页与菜单](docs/images/glowrt-menu-ui.svg)
+### Quickstart 首页
 
+![Glowrt 后台首页](docs/images/glowrt-dashboard-ui.svg)
+
+### 侧栏菜单与无线概况
+
+![Glowrt 侧栏菜单](docs/images/glowrt-menu-ui.svg)
+
+后台默认地址 **http://10.1.0.1**，用户名 **root**，密码 **root**。
 ## 🧭 构建与发布流程
 
 ![Glowrt 构建与发布流程](docs/images/glowrt-build-pipeline.svg)
