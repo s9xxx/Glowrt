@@ -267,7 +267,13 @@ jobs:
           shopt -s nullglob
           files=("$OUT"/*)
           [ "${#files[@]}" -gt 0 ] || { echo "::error::没有产出固件"; exit 1; }
-          BIN=$(find bin/targets -type f -name '*.manifest' -printf '%h\n' 2>/dev/null | head -1 || true)
+          # 同一 target 会同时产出 sysupgrade 完整 manifest 与 recovery/initramfs 极简 manifest；
+          # 优先选含 luci-theme-argon 的那份，避免 head -1 取到极简 manifest 误报缺包。
+          BIN=""
+          for d in $(find bin/targets -type f -name '*.manifest' -printf '%h\n' 2>/dev/null | sort -u); do
+            if grep -qls '^luci-theme-argon ' "$d"/*.manifest 2>/dev/null; then BIN="$d"; break; fi
+            [ -z "$BIN" ] && BIN="$d"
+          done
           if [ -n "$BIN" ]; then
             bash devices/common/zero-common.sh verify .config "$BIN"
           fi
