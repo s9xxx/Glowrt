@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 560" role="img" aria-label="Glowrt 构建与发布流程">
+  <defs>
+    <linearGradient id="head" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#10233b"/>
+      <stop offset="1" stop-color="#1b4a73"/>
+    </linearGradient>
+    <linearGradient id="job" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f7fd1"/>
+      <stop offset="1" stop-color="#16a8a0"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#6f8aa5"/>
+    </marker>
+  </defs>
+
+  <rect width="1320" height="560" fill="#f5f8fb"/>
+  <rect width="1320" height="64" fill="url(#head)"/>
+  <g font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+    <text x="36" y="42" fill="#ffffff" font-size="22" font-weight="700">Glowrt 构建与发布流程</text>
+    <text x="300" y="41" fill="#9fc4e8" font-size="14">devices/&lt;target&gt; 配方驱动 · 单机型并行 · ccache 按机型隔离</text>
+
+    <g>
+      <rect x="40" y="130" width="230" height="104" rx="14" fill="#ffffff" stroke="#d9e3ed"/>
+      <text x="155" y="170" fill="#14253a" font-size="19" font-weight="600" text-anchor="middle">触发构建</text>
+      <text x="155" y="202" fill="#60768c" font-size="14" text-anchor="middle">schedule / dispatch / push</text>
+      <text x="155" y="222" fill="#8a99aa" font-size="12" text-anchor="middle">glowrt-*.yml 入口</text>
+    </g>
+
+    <line x1="270" y1="182" x2="330" y2="182" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <g>
+      <rect x="336" y="118" width="264" height="128" rx="14" fill="#e8f2fd" stroke="#bcd8f2"/>
+      <text x="468" y="158" fill="#1c6fbd" font-size="19" font-weight="600" text-anchor="middle">glowrt-build.yml</text>
+      <text x="468" y="188" fill="#4d6780" font-size="14" text-anchor="middle">workflow_call 单一可信入口</text>
+      <text x="468" y="212" fill="#4d6780" font-size="14" text-anchor="middle">zero-common.sh 统一注入</text>
+      <text x="468" y="234" fill="#7c93a8" font-size="12" text-anchor="middle">argon / 中文 / quickstart / iStore / IPK</text>
+    </g>
+
+    <line x1="600" y1="182" x2="666" y2="182" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="633" y="166" fill="#7a8da1" font-size="12" text-anchor="middle">并行</text>
+
+    <g>
+      <rect x="672" y="84" width="280" height="66" rx="12" fill="url(#job)"/>
+      <text x="812" y="111" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_rax3000m-emmc</text>
+      <text x="812" y="135" fill="#d9f0ef" font-size="13" text-anchor="middle">RAX3000M 算力版 · ccache 独立键</text>
+
+      <rect x="672" y="166" width="280" height="66" rx="12" fill="url(#job)"/>
+      <text x="812" y="193" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_xr30-nand</text>
+      <text x="812" y="217" fill="#d9f0ef" font-size="13" text-anchor="middle">CMCC XR30 · ccache 独立键</text>
+
+      <rect x="672" y="248" width="280" height="66" rx="12" fill="url(#job)"/>
+      <text x="812" y="275" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_rax3000m-nand</text>
+      <text x="812" y="299" fill="#d9f0ef" font-size="13" text-anchor="middle">CMCC RAX3000M · ccache 独立键</text>
+    </g>
+
+    <line x1="952" y1="117" x2="1016" y2="182" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="952" y1="199" x2="1016" y2="199" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="952" y1="281" x2="1016" y2="216" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <g>
+      <rect x="1022" y="118" width="256" height="162" rx="14" fill="#ffffff" stroke="#d9e3ed"/>
+      <text x="1150" y="156" fill="#14253a" font-size="18" font-weight="600" text-anchor="middle">产物校验</text>
+      <text x="1150" y="188" fill="#60768c" font-size="14" text-anchor="middle">MT798x WiFi 硬校验</text>
+      <text x="1150" y="214" fill="#60768c" font-size="14" text-anchor="middle">sha256sums.txt</text>
+      <text x="1150" y="240" fill="#60768c" font-size="14" text-anchor="middle">独立 artifact 隔离上传</text>
+      <text x="1150" y="266" fill="#8a99aa" font-size="12" text-anchor="middle">firmware-&lt;target&gt;-&lt;device&gt;</text>
+    </g>
+
+    <line x1="1150" y1="280" x2="1150" y2="340" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <g>
+      <rect x="900" y="346" width="378" height="132" rx="14" fill="#eafaf7" stroke="#b9e6df"/>
+      <text x="1089" y="386" fill="#12877f" font-size="19" font-weight="600" text-anchor="middle">自动发布 Release</text>
+      <text x="1089" y="420" fill="#3c7a74" font-size="15" text-anchor="middle">Glowrt-25.12-&lt;device&gt;-YYYYMMDD</text>
+      <text x="1089" y="448" fill="#3c7a74" font-size="14" text-anchor="middle">固件 + sha256sums.txt，仅创建不删除历史</text>
+    </g>
+
+    <rect x="40" y="346" width="806" height="132" rx="14" fill="#ffffff" stroke="#d9e3ed"/>
+    <text x="68" y="386" fill="#14253a" font-size="18" font-weight="600">缓存与隔离</text>
+    <text x="68" y="422" fill="#4d6780" font-size="15">· ccache 8G，缓存键 ccache-Glowrt-&lt;target&gt;-&lt;cache_key&gt;-&lt;run_id&gt;</text>
+    <text x="68" y="450" fill="#4d6780" font-size="15">· 并发组 glowrt-build-&lt;target&gt;-&lt;device&gt;：同机型排队，不同机型并行</text>
+    <text x="68" y="476" fill="#7a8da1" font-size="13">· 私有机型通过 selef/&lt;slug&gt; 注入驱动、DTS、patch 与 config.fragment</text>
+  </g>
+</svg>
