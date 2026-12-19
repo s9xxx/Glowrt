@@ -4,7 +4,7 @@ name: 🛠️ Glowrt · MT798x Other Devices（lede 移植）
 # argon / 中文 / quickstart / iStore(>=128M) / IPK / 后台 10.1.0.1 root:root。
 on:
   schedule:
-    - cron: '0 6 * * 5'
+    - cron: '0 10 * * 6'
   workflow_dispatch:
     inputs:
       make_release:

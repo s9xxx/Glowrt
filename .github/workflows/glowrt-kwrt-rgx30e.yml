@@ -7,7 +7,7 @@ name: 🛠️ Glowrt · 私有机型 锐捷 RG-X30E (MT7981) (rgx30e)
 
 on:
   schedule:
-    - cron: '0 0 * * 4'
+    - cron: '0 2  * * 0'
   workflow_dispatch:
     inputs:
       make_release:

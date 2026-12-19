@@ -309,10 +309,12 @@ jobs:
         run: |
           set -e
           DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          # 单机型独立 yml 用 device 后缀作 tag，保证 Glowrt-25.12-device-YYYYMMDD
+          DEV_NAME="${RELEASE_SUFFIX:-$TARGET}"
           SUFFIX="${RELEASE_SUFFIX:+-${RELEASE_SUFFIX}}"
-          TAG="${TAG_PREFIX}-${TARGET}${SUFFIX}-$DATE"
+          TAG="${TAG_PREFIX}-${DEV_NAME}-$DATE"
           {
-            echo "### Glowrt 机型：${TARGET}${SUFFIX}"
+            echo "### Glowrt 机型：${DEV_NAME}"
             echo "- 主题：argon + 自定义登录背景"
             echo "- Web：LuCI + 中文 + quickstart 首页（内置 iStore 入口）"
             echo "- 软件中心：>=128M 闪存机型注入 iStore / taskd / nginx"
@@ -322,7 +324,7 @@ jobs:
           } > notes.md
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
-              --title "Glowrt-25.12-${TARGET}${SUFFIX}-$DATE" --notes-file notes.md
+              --title "Glowrt-25.12-${DEV_NAME}-$DATE" --notes-file notes.md
           ok=0
           for i in 1 2 3 4 5; do
             if gh release upload "$TAG" rel/* --repo "$GITHUB_REPOSITORY" --clobber; then ok=1; break; fi
