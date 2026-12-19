@@ -32,6 +32,16 @@ on:
         required: false
         default: 'none'
         type: string
+      device:
+        description: 单机型符号（可选，只编译该机型；留空=编译配方全部机型）
+        required: false
+        default: ''
+        type: string
+      release_suffix:
+        description: Release 标签后缀（可选，单机型独立 yml 用来区分 tag）
+        required: false
+        default: ''
+        type: string
   workflow_dispatch:
     inputs:
       target:
@@ -43,6 +53,16 @@ on:
         required: false
         default: true
         type: boolean
+      device:
+        description: 单机型符号（可选）
+        required: false
+        default: ''
+        type: string
+      release_suffix:
+        description: Release 标签后缀（可选）
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -57,6 +77,8 @@ env:
   VENDOR_PACK: ${{ inputs.vendor_pack || '' }}
   VENDOR_PATCH_LEVEL: ${{ inputs.vendor_patch_level || 'none' }}
   TAG_PREFIX: ${{ inputs.tag_prefix || 'Glowrt-25.12' }}
+  DEVICE: ${{ inputs.device || '' }}
+  RELEASE_SUFFIX: ${{ inputs.release_suffix || '' }}
   CCACHE_DIR: ${{ github.workspace }}/.ccache
   CCACHE_MAXSIZE: 8G
   CCACHE_COMPRESS: "true"
@@ -172,6 +194,21 @@ jobs:
           rm -f tmp/.packageinfo tmp/.config-package.in
           make defconfig
           bash devices/common/zero-common.sh force .config
+          # 单机型独立入口：只保留指定 target device，其余显式置为 not set
+          if [ -n "${DEVICE:-}" ]; then
+            sym="CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_${DEVICE}=y"
+            grep -qx "$sym" .config || { echo "::error::单机型 $sym 未在 .config 中，检查配方是否匹配"; exit 1; }
+            awk -v keep="$sym" '
+              /^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_[^=]+=y$/ {
+                if ($0 == keep) { print; next }
+                print "# " substr($0, 1, index($0, "=") - 1) " is not set"; next
+              }
+              { print }
+            ' .config > .config.single && mv .config.single .config
+            make defconfig
+            bash devices/common/zero-common.sh force .config
+            echo "[ok] 仅保留机型: $sym"
+          fi
           echo "===== 目标机型 ====="
           grep -E '^CONFIG_TARGET_DEVICE_.*=y$' .config | head -40 || true
           # 私有机型：从其 config.fragment 逐项校验 WiFi 包（保证网络里有无线）
@@ -272,9 +309,10 @@ jobs:
         run: |
           set -e
           DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
-          TAG="${{ env.TAG_PREFIX }}-${{ env.TARGET }}-$DATE"
+          SUFFIX="${RELEASE_SUFFIX:+-${RELEASE_SUFFIX}}"
+          TAG="${TAG_PREFIX}-${TARGET}${SUFFIX}-$DATE"
           {
-            echo "### Glowrt 机型：${TARGET}"
+            echo "### Glowrt 机型：${TARGET}${SUFFIX}"
             echo "- 主题：argon + 自定义登录背景"
             echo "- Web：LuCI + 中文 + quickstart 首页（内置 iStore 入口）"
             echo "- 软件中心：>=128M 闪存机型注入 iStore / taskd / nginx"
@@ -284,7 +322,7 @@ jobs:
           } > notes.md
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
-              --title "Glowrt-25.12-${TARGET}-$DATE" --notes-file notes.md
+              --title "Glowrt-25.12-${TARGET}${SUFFIX}-$DATE" --notes-file notes.md
           ok=0
           for i in 1 2 3 4 5; do
             if gh release upload "$TAG" rel/* --repo "$GITHUB_REPOSITORY" --clobber; then ok=1; break; fi

@@ -1,0 +1,36 @@
+name: 🛠️ Glowrt · CMCC RAX3000M（NAND 128M 普通版）
+
+# CMCC RAX3000M 普通版：128M SPI-NAND，标签 CH / PCB 结尾 P3。
+# 独立单机型 yml：复用 devices/mediatek_filogic_cmcc_mt7981 配方（DTS/patch 全套），
+# 通过 glowrt-build.yml 的 device 参数只编译 cmcc_rax3000m-nand，release_suffix 保证 Release tag 不冲突。
+# 自动继承 argon+登录背景 / LuCI 中文 / quickstart 首页 / iStore(>=128M) / IPK /
+# 后台 10.1.0.1 root:root / ccache 8G / MT798x WiFi 硬校验 /
+# Release 命名 Glowrt-25.12-<device>-YYYYMMDD。
+# 定时：跟随 s9 现有错开策略（三四个并发，其余每 2 小时顺延）。
+on:
+  schedule:
+    - cron: '0 2 * * 6'
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glowrt-cmcc_rax3000m-nand
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: mediatek_filogic_cmcc_mt7981
+      device: cmcc_rax3000m-nand
+      release_suffix: cmcc-rax3000m-nand
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
