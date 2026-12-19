@@ -32,7 +32,17 @@ if not p:
     print('::warning::[ui-brand] 未找到 mac80211.uc，跳过 WiFi SSID 品牌化')
     raise SystemExit(0)
 s = io.open(p, encoding='utf-8', errors='replace').read()
+# 默认启用无线：25.12 模板里 disabled='${defaults ? 0 : 1}'，板子无 defaults 时为 1（禁用）。
+# 改为固定 0，使刷机后 radio0/radio1 默认开启；不动 SSID 逻辑。
+old_dis = "set ${si}.disabled='${defaults ? 0 : 1}'"
+new_dis = "set ${si}.disabled='0'"
+if old_dis in s:
+    s = s.replace(old_dis, new_dis)
+    print('[ui-brand] 无线默认启用：disabled=0')
+elif new_dis not in s:
+    print('::warning::[ui-brand] mac80211.uc 未匹配 disabled 行，无线默认启用未生效')
 if 'glowrt_ssid' in s:
+    io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
     print('[ui-brand] WiFi SSID 品牌化已应用（幂等跳过）')
     raise SystemExit(0)
 out, injected = [], False
@@ -66,8 +76,8 @@ else:
         s = s.replace(old, new)
     else:
         print('::warning::[ui-brand] mac80211.uc 未匹配默认 SSID 行，SSID 未改')
-    io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
     print('[ui-brand] WiFi SSID 已设：2.4G=%s / 5G=%s(第2个5G自动+序号) / 6G=%s' % (s2, s5, s6))
+io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
 PY
 
 # ---- 2) 路由器登录图标 + Glowrt 文案 + iStore 主菜单 ----
