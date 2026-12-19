@@ -33,6 +33,9 @@
 ![Glowrt 侧栏菜单](docs/images/glowrt-menu-ui.svg)
 
 后台默认地址 **http://10.1.0.1**，用户名 **root**，密码 **root**。
+
+---
+
 ## 🧭 构建与发布流程
 
 ![Glowrt 构建与发布流程](docs/images/glowrt-build-pipeline.svg)
