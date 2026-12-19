@@ -243,8 +243,13 @@ jobs:
             echo "[ok] 编译成功"
           else
             fail=$(grep -oE 'ERROR: (package|target)/[^ ]+ failed to build' build.log | head -1 | awk '{print $2}' || true)
-            if [ -n "$fail" ]; then make -j1 V=s "$fail/compile" 2>&1 | tail -150 || true
-            else make -j1 V=s 2>&1 | tail -150 || true; fi
+            if [ -n "$fail" ]; then
+              make -j1 V=s "$fail/compile" 2>&1 | tail -120 || true
+              echo "===== 失败模块 $fail 的 install 阶段详细日志 ====="
+              make -j1 V=s "$fail/install" 2>&1 | tail -300 || true
+            else
+              make -j1 V=s 2>&1 | tail -300 || true
+            fi
             exit 1
           fi
           echo "===== ccache 统计 ====="
