@@ -1,0 +1,29 @@
+name: 🛠️ Glowrt · 移植机型（lede 缺口 + WMA301）
+
+# 单一可信构建入口 glowrt-build.yml：devices/ 配方驱动 + ccache 8G +
+# argon / 中文 / quickstart / iStore(>=128M) / IPK / 后台 10.1.0.1 root:root。
+on:
+  schedule:
+    - cron: '0 8 * * 5'
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glowrt-mediatek_filogic_lede_gap
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: mediatek_filogic_lede_gap
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit

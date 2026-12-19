@@ -1,0 +1,39 @@
+name: 🛠️ Glowrt · 锐捷 4 机型（5in1 对照入口，手动）
+
+# tvliving/lede 的 ruijie-5in1.yml 对应 4 个私有机型：
+# RG-X60 New / RG-X30E Pro / RG-X30E / RG-BE72 Pro。
+# s9 已按用户要求拆成 4 个独立 yml 并行构建并各自带定时；本入口仅用于手动一键复现。
+on:
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - target: vendor_x60new_rg-x60-new-ubi
+            pack: x60new
+          - target: vendor_x30epro_rg-x30e-pro-ubi
+            pack: x30epro
+          - target: vendor_rgx30e_rg-x30e-stock
+            pack: rgx30e
+          - target: vendor_be72pro_rg-be72-pro-mod
+            pack: be72pro
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: ${{ matrix.target }}
+      vendor_pack: ${{ matrix.pack }}
+      vendor_patch_level: none
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit

@@ -1,0 +1,24 @@
+name: 🛠️ Glowrt · 锐捷 EW-6000GX PRO（手动入口）
+
+# 定时构建由 glowrt-kwrt-ew6000gxpro.yml 承担；本文件保留与主仓库一致的入口名。
+on:
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: vendor_ew6000gxpro_ruijie_ew-6000gx-pro
+      vendor_pack: ew6000gxpro
+      vendor_patch_level: none
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
