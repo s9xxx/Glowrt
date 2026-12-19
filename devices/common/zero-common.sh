@@ -53,6 +53,11 @@ PROFILE_FILE="$COMMON_DIR/ui-profile.conf"
 # 所有变量给出与历史硬编码一致的默认值
 BRAND="${BRAND:-Glowrt}"
 PKG_FORMAT="${PKG_FORMAT:-ipk}"
+# 管理后台（缺省 = 历史默认，未配置 profile 时不改动，保持向后兼容）
+ADMIN_IP="${ADMIN_IP:-}"
+ADMIN_USER="${ADMIN_USER:-root}"
+ADMIN_PASS="${ADMIN_PASS:-}"
+ADMIN_PASS_HASH="${ADMIN_PASS_HASH:-}"
 THEME="${THEME:-argon}"
 THEME_CONFIG="${THEME_CONFIG:-luci-app-argon-config}"
 LOGIN_BG="${LOGIN_BG:-glowrt-login.png}"
@@ -197,6 +202,53 @@ PY
   fi
 }
 
+cmd_admin() {
+  log "设置管理后台：IP=${ADMIN_IP:-未配置} 用户=${ADMIN_USER} 密码=${ADMIN_PASS:-未配置}"
+  # 没有配置 ADMIN_IP/ADMIN_PASS 时不做任何改动（向后兼容旧机型）
+  if [ -z "$ADMIN_IP" ] && [ -z "$ADMIN_PASS" ]; then
+    return 0
+  fi
+
+  # ---- 1) 强制 LAN 口管理地址：改写 config_generate 的默认 IP ----
+  # 该脚本在首启由 preinit/82_config_generate 调用生成 /etc/config/network。
+  # 采用强制覆盖（把整行 lan) ipad=... 替换），无论 board.json 是否带 ipaddr 都锁定。
+  local cg="$TOP/package/base-files/files/bin/config_generate"
+  [ -n "$ADMIN_IP" ] && [ -f "$cg" ] && python3 - "$cg" "$ADMIN_IP" <<'PY'
+import io, re, sys
+path, ip = sys.argv[1], sys.argv[2]
+s = io.open(path, encoding='utf-8', errors='replace').read()
+old = 'lan) ipad=${ipaddr:-"192.168.1.1"} ;;'
+new = 'lan) ipad="%s" ;;' % ip
+if old in s:
+    s = s.replace(old, new, 1)
+elif ('lan) ipad="%s" ;;' % ip) not in s:
+    # 上游改了写法时，兜底：在 lan) 分支内强制赋值
+    s, n = re.subn(r'(lan\) ipad=\$\{ipaddr:-[^}]*\})', 'lan) ipad="%s" /* Glowrt */' % ip, s, count=1)
+    if n == 0:
+        print('::warning::[zero-common] config_generate 未匹配 lan 默认 IP，后台地址可能未改')
+io.open(path, 'w', encoding='utf-8', newline='\n').write(s)
+print('[zero-common] config_generate LAN IP -> %s' % ip)
+PY
+
+  # ---- 2) 写 root 密码到 shadow（MD5-crypt hash）----
+  # 空密码 root::: 会导致首次登录无密码；这里直接写 hash，离线镜像即为 root/root。
+  local sh="$TOP/package/base-files/files/etc/shadow"
+  [ -n "$ADMIN_PASS_HASH" ] && [ -n "$ADMIN_USER" ] && [ -f "$sh" ] \
+    && python3 - "$sh" "$ADMIN_USER" "$ADMIN_PASS_HASH" <<'PY'
+import io, re, sys
+path, user, hashed = sys.argv[1], sys.argv[2], sys.argv[3]
+s = io.open(path, encoding='utf-8', errors='replace').read()
+# 保留原有字段结构（过期/锁定策略），只替换密码字段
+pat = re.compile(r'^%s:[^:]*:' % re.escape(user), re.M)
+if pat.search(s):
+    s = pat.sub('%s:%s:' % (user, hashed), s, count=1)
+else:
+    s = s.rstrip('\n') + '\n%s:%s:0:99999:7:::\n' % (user, hashed)
+io.open(path, 'w', encoding='utf-8', newline='\n').write(s)
+print('[zero-common] shadow 已写入 %s 密码 hash' % user)
+PY
+}
+
 cmd_uci_defaults() {
   log "写入默认主题/中文/quickstart uci-defaults"
   mkdir -p files/etc/uci-defaults
@@ -296,6 +348,7 @@ cmd_prepare() {
   fi
 
   cmd_uci_defaults
+  cmd_admin
   mkdir -p "$(dirname "$MARKER")"
   : > "$MARKER"
   log "prepare 完成"
@@ -438,6 +491,15 @@ cmd_verify() {
   [ -f files/etc/uci-defaults/zzz-zero-defaults ] || { echo "::error::[zero-common] zzz-zero-defaults 缺失"; missing=1; }
   grep -q "luci-static/${THEME}" files/etc/uci-defaults/zzz-zero-defaults || { echo "::error::[zero-common] 默认主题不是 ${THEME}"; missing=1; }
   grep -q 'luci.main.lang' files/etc/uci-defaults/zzz-zero-defaults || { echo "::error::[zero-common] 强制语言缺失"; missing=1; }
+  # 管理后台校验：LAN IP + root 密码 hash
+  if [ -n "$ADMIN_IP" ]; then
+    grep -q "lan) ipad=\"${ADMIN_IP}\"" "$TOP/package/base-files/files/bin/config_generate" \
+      || { echo "::error::[zero-common] 后台地址未生效（config_generate 非 ${ADMIN_IP}）"; missing=1; }
+  fi
+  if [ -n "$ADMIN_PASS_HASH" ]; then
+    grep -q "^${ADMIN_USER}:${ADMIN_PASS_HASH}:" "$TOP/package/base-files/files/etc/shadow" \
+      || { echo "::error::[zero-common] ${ADMIN_USER} 密码未生效（shadow 未写入 hash）"; missing=1; }
+  fi
   # 自定义登录背景（若仓库提供了背景图，应已随 prepare 安装）
   if [ -n "$LOGIN_BG" ] && [ -d "$COMMON_DIR/background" ] \
      && ls "$COMMON_DIR/background"/*.png "$COMMON_DIR/background"/*.jpg >/dev/null 2>&1; then
