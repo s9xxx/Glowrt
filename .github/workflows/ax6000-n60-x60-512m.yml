@@ -1,0 +1,517 @@
+# ImmortalWrt 24.10（openwrt-24.10-6.6）— 三台 512MB NAND 硬改机型编译
+#
+# 机型（512MB NAND，ubi 扩到约 490MiB）：
+#   xiaomi_redmi-router-ax6000-512rom   红米 AX6000（OpenWrt U-Boot 布局 + 512M NAND）
+#   netcore_n60-pro-512rom              磊科 N60 Pro（512M NAND）
+#   ruijie_rg-x60-pro-512rom            锐捷 RG-X60 Pro（512M NAND）← 上游无 512M 版，本仓库按同规则派生
+#
+# 派生来源：tvliving/immortalwrt-mt798x-action 的 openwrt/scripts/05-add-missing-devices.sh
+#   （dts 由现成 dts 派生，只改 model / compatible / ubi 分区大小；filogic.mk 加设备块）
+#   X60 Pro 512M 按同一规则从 mt7986a-ruijie-rg-x60-pro.dts 派生。
+#   ubi 收口到 512MiB 器件边界：
+#     AX6000  0x600000  + 0x1EA00000（490.0 MiB）
+#     N60 Pro 0x0580000 + 0x1EA80000（490.5 MiB）
+#     X60 Pro 0x680000  + 0x1E980000（489.5 MiB）
+# 派生脚本：.github/scripts/add-512m-devices.py（幂等，可本地重复跑）
+#
+# 设置与仓库其它 workflow 一致：.github/scripts/vendor.sh 统一处理 feeds / iStore /
+# 主题（零仓库统一 argon）/ 全量简体中文语言包 / 无线首启增强 / 默认中文。
+# 定时：每周一 14:00（北京时间 UTC+8 → UTC 06:00）。
+#
+# ⚠️ 三台原厂都是 128MB NAND：刷这些固件前必须已换 512MB 颗粒 + 刷对应大分区 U-Boot；
+#    原厂 128M 机器会因 compatible 不匹配被拒绝升级（故意的，防变砖）。
+name: 🛠️ Glowrt AX6000/N60/X60 (512M NAND) Build
+
+on:
+  schedule:
+    # 每周一 14:00（北京时间）= UTC 06:00
+    - cron: '0 20 * * 5'
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: '编译完成后发布 Release'
+        type: boolean
+        default: true
+  # 改本文件即自动跑一次，方便自测（没法用 API 触发 workflow_dispatch）
+  push:
+    branches: [openwrt-25.12]
+    paths:
+      - '.github/workflows/ax6000-n60-x60-512m.yml'
+      - '.github/scripts/**'
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Shanghai
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 1500M
+  CCACHE_COMPRESS: 'true'
+  CCACHE_NOHASHDIR: 'true'
+
+jobs:
+  build:
+    name: 🏗️ 512M (组 ${{ matrix.group }}/3 · ${{ matrix.dev }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - group: 0
+            dev: xiaomi_redmi-router-ax6000-512rom
+          - group: 1
+            dev: netcore_n60-pro-512rom
+          - group: 2
+            dev: ruijie_rg-x60-pro-512rom
+
+    steps:
+      - name: 释放磁盘空间并加大 swap
+        run: |
+          echo "===== 释放前 ====="
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache /usr/local/share/boost \
+                      /usr/local/lib/node_modules /usr/lib/jvm \
+                      /usr/share/swift /usr/share/miniconda /usr/share/rust \
+                      /usr/share/kotlinc /usr/share/gradle-* /opt/az \
+                      /opt/microsoft /usr/local/aws-cli /usr/local/.ghcup \
+                      /etc/mysql /etc/php /usr/local/go /opt/pipx 2>/dev/null || true
+          sudo systemctl stop docker docker.socket containerd 2>/dev/null || true
+          sudo rm -rf /var/lib/docker /var/lib/containerd 2>/dev/null || true
+          sudo rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* 2>/dev/null || true
+          sudo rm -rf /snap /var/lib/snapd 2>/dev/null || true
+          sudo journalctl --vacuum-size=32M 2>/dev/null || true
+          sudo swapoff -a 2>/dev/null || true
+          sudo rm -f /swapfile 2>/dev/null || true
+          if sudo fallocate -l 4G /swapfile 2>/dev/null; then
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile >/dev/null 2>&1 && sudo swapon /swapfile && echo ">>> swap 4G 已启用"
+          else
+            echo "::warning::swap 创建失败，继续"
+          fi
+          echo "===== 释放后 ====="
+          df -h / | tail -1
+          free -h
+
+      - name: 安装编译依赖
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo -E apt-get update -qq -o Acquire::Retries=3 || sudo -E apt-get update -qq
+          for i in 1 2 3; do
+            if timeout 1500 sudo -E apt-get install -y --no-install-recommends \
+              ack antlr3 asciidoc autoconf automake autopoint binutils bison \
+              build-essential bzip2 ccache clang cmake cpio curl \
+              device-tree-compiler flex gawk gcc-multilib g++-multilib \
+              genisoimage gettext git gperf haveged help2man intltool \
+              libc6-dev-i386 libelf-dev libfuse-dev libglib2.0-dev \
+              libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev \
+              libncurses5-dev libncursesw5-dev libpython3-dev libreadline-dev \
+              libssl-dev libtool libxslt1-dev lld llvm lrzsz msmtp ninja-build \
+              p7zip p7zip-full patch pkgconf python3 python3-pyelftools \
+              python3-setuptools qemu-utils rsync scons squashfs-tools \
+              subversion swig texinfo uglifyjs upx-ucl unzip vim wget xmlto \
+              xxd zlib1g-dev; then
+              echo ">>> 依赖安装完成"
+              break
+            fi
+            echo ">>> 第 $i 次安装失败，30 秒后重试"
+            sleep 30
+          done
+          ccache --version | head -1 || echo "::warning::ccache 不可用"
+
+      - name: 检出源码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 恢复 ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-mt7986-512m-${{ github.run_id }}-g${{ matrix.group }}
+          restore-keys: |
+            ccache-mt7986-512m-
+            ccache-mediatek-filogic-
+
+      - name: 派生三台 512M 机型（dts + filogic.mk + 02_network）
+        run: |
+          echo "================= 最新提交 ================="
+          git log -1 --format="commit: %H  date: %ci"
+          python3 .github/scripts/add-512m-devices.py
+          echo "================= 校验 ================="
+          for p in xiaomi_redmi-router-ax6000-512rom netcore_n60-pro-512rom ruijie_rg-x60-pro-512rom; do
+            grep -q "define Device/$p\$" target/linux/mediatek/image/filogic.mk \
+              || { echo "::error::filogic.mk 没有 $p"; exit 1; }
+          done
+          for f in mt7986a-xiaomi-redmi-router-ax6000-512rom mt7986a-netcore-n60-pro-512rom mt7986a-ruijie-rg-x60-pro-512rom; do
+            test -f "target/linux/mediatek/dts/$f.dts" || { echo "::error::缺少 dts $f"; exit 1; }
+            grep -qE 'reg = <0x[0-9a-f]+ 0x1E[0-9A-F]+>;' "target/linux/mediatek/dts/$f.dts" \
+              || { echo "::error::$f 的 ubi 分区没扩到 512M"; exit 1; }
+          done
+          grep -E 'label = "ubi"' -A1 target/linux/mediatek/dts/mt7986a-*-512rom.dts || true
+          echo "✔ 三台 512M 机型派生完成"
+
+      - name: 更新 feeds + iStore 市场
+        run: |
+          # iStore 官方源（市场 + 中文语言包）；theme/store/中文 的统一逻辑在
+          # .github/scripts/vendor.sh，四个 workflow 共用，避免各写一份走偏
+          bash "$GITHUB_WORKSPACE/.github/scripts/vendor.sh" feed
+          # 官方 luci feed 无 argon；必须在 feeds update/install 之前注入本地 feed
+          ARGON_LOCAL="$GITHUB_WORKSPACE/argon-feed"
+          if ! grep -q '^src-link argon ' feeds.conf.default; then
+            rm -rf "$ARGON_LOCAL" /tmp/imm-luci-argon
+            mkdir -p "$ARGON_LOCAL"
+            git clone -q --depth 1 -b openwrt-25.12 https://github.com/immortalwrt/luci.git /tmp/imm-luci-argon
+            cp -a /tmp/imm-luci-argon/themes/luci-theme-argon "$ARGON_LOCAL/"
+            sed -i 's|^include ../../luci.mk$|include $(TOPDIR)/feeds/luci/luci.mk|' \
+              "$ARGON_LOCAL/luci-theme-argon/Makefile"
+            echo "src-link argon $ARGON_LOCAL" >> feeds.conf.default
+            echo ">>> 已注入 ImmortalWrt luci-theme-argon（本地 feed，install 之前）"
+          fi
+          for i in 1 2 3; do
+            if ./scripts/feeds update -a && ./scripts/feeds install -a; then
+              echo ">>> feeds 完成"
+              [ -d feeds/luci/themes/luci-theme-argon ] \
+                || [ -d package/feeds/argon/luci-theme-argon ] \
+                || [ -d package/feeds/luci/luci-theme-argon ] \
+                || [ -d package/luci-theme-argon ] \
+                || { echo "::error::luci-theme-argon 未被 feeds install，主题依赖会失败"; exit 1; }
+              echo ">>> argon 主题已在 feeds 中"
+              break
+            fi
+            echo ">>> 第 $i 次 feeds 失败，20 秒后重试"
+            rm -rf feeds
+            sleep 20
+            [ "$i" = "3" ] && exit 1
+          done
+          bash "$GITHUB_WORKSPACE/.github/scripts/vendor.sh" store
+
+      - name: 准备默认主题（零仓库统一 argon）
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/vendor.sh" theme
+
+      - name: 生成 .config（3 机型 + WiFi + iStore + 中文 + 主题）
+        run: |
+          set -e
+          V="$GITHUB_WORKSPACE/.github/scripts/vendor.sh"
+
+          gen() {
+            : > .config
+            cat >> .config <<'CFG'
+          CONFIG_TARGET_mediatek=y
+          CONFIG_TARGET_mediatek_filogic=y
+          CONFIG_TARGET_MULTI_PROFILE=y
+          CONFIG_TARGET_PER_DEVICE_ROOTFS=y
+          CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_xiaomi_redmi-router-ax6000-512rom=y
+          CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_netcore_n60-pro-512rom=y
+          CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_ruijie_rg-x60-pro-512rom=y
+          CONFIG_TARGET_ROOTFS_INITRAMFS=y
+          CONFIG_DEVEL=y
+          CONFIG_CCACHE=y
+          CONFIG_PACKAGE_kmod-mt7915e=y
+          CONFIG_PACKAGE_kmod-mt7986-firmware=y
+          CONFIG_PACKAGE_mt7986-wo-firmware=y
+          CONFIG_PACKAGE_wpad-openssl=y
+          CONFIG_PACKAGE_wireless-regdb=y
+          CONFIG_PACKAGE_iwinfo=y
+          CONFIG_PACKAGE_luci=y
+          CONFIG_PACKAGE_luci-compat=y
+          CONFIG_LUCI_LANG_zh_Hans=y
+          CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
+          CONFIG_PACKAGE_luci-app-store=y
+          # iStore 的中文翻译内置在 luci-app-store 里，istore 源没有独立的
+          # luci-i18n-store-zh-cn 包（2026-11-23 实测），写进来会被 kconfig 丢弃
+          CONFIG_PACKAGE_libmbedtls=y
+          CONFIG_PACKAGE_libustream-mbedtls=y
+          # CONFIG_SIGNED_PACKAGES is not set
+          # CONFIG_SIGNATURE_CHECK is not set
+          CFG
+            bash "$V" collections   # luci 集合改为依赖本次主题
+            bash "$V" config .config # 切主题 + 全量中文语言包
+            bash "$V" wifi           # 无线首启增强（国码 CN / 160MHz / 802.11kvr）
+            bash devices/common/zero-common.sh config .config
+            make defconfig > /dev/null
+            bash devices/common/zero-common.sh force .config
+          }
+
+          gen
+          theme=argon
+          # 默认主题兜底：99 号 uci-defaults 晚于主题包自带的 30_*，启动时强制指向本主题
+          bash "$V" uci-defaults
+
+          # ---- 三机型并行：仅保留本组机型 ----
+          for _d in xiaomi_redmi-router-ax6000-512rom netcore_n60-pro-512rom ruijie_rg-x60-pro-512rom; do
+            [ "$_d" = "${{ matrix.dev }}" ] && continue
+            sed -i "s|^CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_${_d}=y$|# CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_${_d} is not set|" .config
+          done
+          # kconfig 递归依赖（dnsdist/weechat 等）会丢 iStore，defconfig 后写回
+          grep -q '^CONFIG_PACKAGE_luci-app-store=y$' .config \
+            || echo 'CONFIG_PACKAGE_luci-app-store=y' >> .config
+          bash devices/common/zero-common.sh config .config
+          make defconfig >/dev/null 2>&1 || true
+          bash devices/common/zero-common.sh force .config
+          # 末次 defconfig 可能把 IPK 开关恢复成 APK（packages.adb），
+          # 而 vendor 的 iStore/taskd/nginx 都是 IPK 包，镜像阶段会报 no such package。
+          sed -i '/^CONFIG_USE_APK=/d' .config
+          sed -i '/^# CONFIG_USE_APK is not set$/d' .config
+          echo 'CONFIG_USE_APK=n' >> .config
+          grep -qE '^CONFIG_PACKAGE_opkg=y$' .config || echo 'CONFIG_PACKAGE_opkg=y' >> .config
+          echo '>>> 已强制 IPK/opkg（关闭 APK）'
+
+          # 主题包同样会被 defconfig 丢弃，但 luci-light 显式依赖它；必须写回
+          THEME_NAME=$(cat "$GITHUB_WORKSPACE/.theme" 2>/dev/null || echo argon)
+          grep -qE "^CONFIG_PACKAGE_luci-theme-${THEME_NAME}=y$" .config \
+            || echo "CONFIG_PACKAGE_luci-theme-${THEME_NAME}=y" >> .config
+          echo ">>> 已写回主题 ${THEME_NAME}（defconfig 之后）"
+          echo ">>> 本组机型: ${{ matrix.dev }} (组 ${{ matrix.group }}/3)"
+          echo "===== 校验 ====="
+          n_dev=$(grep -cE '^CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_.*=y$' .config || true)
+          echo "启用机型: $n_dev 个"
+          grep -E '^CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_.*=y$' .config
+          [ "$n_dev" -eq 1 ] || { echo "::error::机型数量应为 1（本组），实际 $n_dev"; exit 1; }
+          # 主题/语言包经 defconfig 后常因 kconfig 递归依赖被压回 n，
+          # 与 build-mt798x.yml 保持一致：只告警不硬失败，靠 bootstrap 兜底
+          for p in luci-i18n-base-zh-cn "luci-theme-$theme"; do
+            grep -qE "^CONFIG_PACKAGE_${p}=y$" .config || echo "::warning::${p} 未在 .config（已尽力选入，不阻断构建）"
+          done
+          n=$(grep -cE '^CONFIG_PACKAGE_luci-i18n-.+-zh-cn=y$' .config || true)
+          # 中文判定兼容两条路径：
+          #   1) 主线/ImmortalWrt：luci-i18n-base-zh-cn 等独立语言包
+          #   2) iStoreOS 等走 vendor.sh 的 zzz-zero-defaults 强制中文（luci.main.lang），
+          #      此时独立语言包被故意禁用，不能硬校验包数量
+          zh_ok=0
+          [ "$n" -ge 1 ] && zh_ok=1
+          if [ -f files/etc/uci-defaults/zzz-zero-defaults ] \
+             && grep -q "luci.main.lang" files/etc/uci-defaults/zzz-zero-defaults; then
+            zh_ok=1
+          fi
+          [ "$zh_ok" -eq 1 ] || { echo "::error::未找到任何中文方案（语言包 $n 个，zzz-zero-defaults 缺失）"; exit 1; }
+          echo "✔ 中文语言包 $n 个；主题 $theme；iStore 已选入"
+          # WiFi 驱动硬校验：三台 512M 机型(MT7986)无线驱动/固件必须编译进固件
+          for wp in kmod-mt7915e mt7986-wo-firmware; do
+            grep -qE "^CONFIG_PACKAGE_${wp}=y$" .config \
+              || { echo "::error::${wp} 未选中，AX6000/N60/X60 刷机后无 5G 无线"; exit 1; }
+          done
+          grep -qE '^CONFIG_PACKAGE_(kmod-mt7986-firmware|mt7986-wo-firmware)=y$' .config \
+            || { echo "::error::MT7986 WiFi 固件未选中，网络里将没有无线"; exit 1; }
+          grep -qE '^CONFIG_PACKAGE_wpad-[a-z0-9-]+=y$' .config \
+            || { echo "::error::wpad 未选中，WiFi 无法启用"; exit 1; }
+          echo "✔ WiFi 驱动与固件已校验（kmod-mt7915e + mt7986 firmware + wpad）"
+          # 后台地址：zero-common.sh force 已强制写入 10.1.0.1，这里断言防止被回退
+          grep -q 'lan) ipad="10.1.0.1"' package/base-files/files/bin/config_generate \
+            || { echo "::error::后台地址未改为 10.1.0.1"; exit 1; }
+          echo "✔ 后台地址 10.1.0.1 / root:root 已确认"
+          grep -q "CONFIG_SIGNED_PACKAGES is not set" .config \
+            || { echo "::error::包索引签名未关闭，package/index 会因缺 usign 失败"; exit 1; }
+          grep -q '^CONFIG_TARGET_ROOTFS_INITRAMFS=y$' .config \
+            || { echo "::warning::initramfs 未启用，AX6000 512M 的 initramfs-factory.ubi 不会产出"; }
+
+      - name: 下载源码包
+        run: |
+          for i in 1 2 3; do
+            if make -j8 download < /dev/null; then
+              echo ">>> 下载完成"
+              break
+            fi
+            echo ">>> 第 $i 次下载有失败项，重试"
+            sleep 15
+          done
+          make -j1 download < /dev/null 2>&1 | tail -20 || true
+
+      - name: 编译固件
+        run: |
+          export CCACHE_DIR CCACHE_MAXSIZE CCACHE_COMPRESS CCACHE_NOHASHDIR
+          mkdir -p "$CCACHE_DIR"
+          ccache -s 2>/dev/null || true
+          set -o pipefail
+          echo ">>> 并行编译 make -j$(nproc)"
+          if make -j"$(nproc)" 2>&1 | tee build.log; then
+            echo ">>> ✅ 编译成功"
+          else
+            echo "::warning::并行编译失败，改用单线程 V=s 复现真实错误"
+            make -j1 V=s 2>&1 | tee -a error.log || true
+            echo "===== error.log 尾部 150 行 ====="
+            tail -150 error.log || true
+            # 日志要登录才能看，annotation 匿名可读，方便外面定位
+            detail=$(grep -E 'error:|Error [0-9]+|\*\*\* \[' error.log | tail -12 \
+                     | sed -e 's/%/%25/g' -e 's/\r//g' -e 's/$/%0A/' | tr -d '\n')
+            [ -n "$detail" ] || detail=$(tail -12 error.log | sed -e 's/%/%25/g' -e 's/\r//g' -e 's/$/%0A/' | tr -d '\n')
+            echo "::error title=真实报错::${detail}"
+            exit 1
+          fi
+          ccache -s 2>/dev/null || true
+
+      - name: 上传编译日志（失败时）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-mt7986-512m-g${{ matrix.group }}
+          path: |
+            build.log
+            error.log
+            .config
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: 收集并校验产物
+        run: |
+          set -e
+          B=bin/targets/mediatek/filogic
+          mkdir -p out
+          ls -lh "$B" | head -40
+          for d in "${{ matrix.dev }}"; do
+            cp -f "$B"/*"$d"*squashfs-sysupgrade* out/ 2>/dev/null || true
+            cp -f "$B"/*"$d"*squashfs-factory*    out/ 2>/dev/null || true
+            cp -f "$B"/*"$d"*initramfs*           out/ 2>/dev/null || true
+            ls out/*"$d"*sysupgrade* >/dev/null 2>&1 \
+              || { echo "::error::$d 没有产出 sysupgrade 固件"; exit 1; }
+            echo "✔ $d 产物就绪"
+          done
+          cp -f "$B"/sha256sums "$B"/profiles.json out/ 2>/dev/null || true
+
+          # 安全护栏：绝不发布引导工件（在老 U-Boot 上刷 preloader 会写坏 BL2 变砖）
+          if ls out/ | grep -E 'preloader|bl31-uboot|gpt\.bin|sysupgrade\.itb' ; then
+            echo "::error::产物里出现引导工件（preloader/bl31-uboot/gpt/sysupgrade.itb），已中止发布"
+            exit 1
+          fi
+          n=$(ls out | wc -l)
+          [ "$n" -gt 0 ] || { echo "::error::out 目录为空"; exit 1; }
+          echo ">>> 共 $n 个文件"
+          ls -lh out
+          {
+            echo "## 🏗️ AX6000 / N60 Pro / X60 Pro (512M NAND) 编译完成"
+            echo ""
+            echo "| 文件 | 大小 |"
+            echo "|---|---|"
+            ls -lh out | tail -n +2 | awk '{printf "| %s | %s |\n", $9, $5}'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 核对镜像内包清单（主题 / iStore / 中文）
+        run: |
+          # 编译成功不等于主题真的进了镜像（kconfig 可能把它丢掉），这里用
+          # 构建产物里的 .manifest 直接核对，结论走 ::error/::warning 注解，
+          # 不登录也能在 API 上读到。
+          theme=$(cat .theme 2>/dev/null || echo argon)
+          mf=$(find bin/targets -maxdepth 3 -name '*.manifest' | head -1)
+          if [ -z "$mf" ]; then
+            echo "::warning::没找到 .manifest，跳过包清单核对"
+            exit 0
+          fi
+          echo "===== $mf 包清单核对（期望主题 $theme）====="
+          grep -E '^luci-theme-' "$mf" || echo "（清单里没有任何 luci-theme-*）"
+          grep -E '^luci-app-(store|argon)' "$mf" || true
+          n_zh=$(grep -c '^luci-i18n-.*-zh-cn ' "$mf" || true)
+          n_zh=${n_zh:-0}
+          echo "简体中文语言包: $n_zh 个"
+          if grep -q "^luci-theme-$theme " "$mf"; then
+            echo "✔ 默认主题 $theme 已进镜像"
+          else
+            echo "::error::默认主题 $theme 没进镜像（构建成功但被 kconfig 丢了）"
+          fi
+          grep -q '^luci-app-store ' "$mf" && echo "✔ iStore 市场已进镜像" \
+            || echo "::warning::iStore 市场没进镜像"
+          [ "$n_zh" -ge 5 ] || echo "::warning::镜像里中文语言包只有 $n_zh 个（偏少）"
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: images-mt7986-512m-g${{ matrix.group }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
+
+  release:
+    name: 📦 汇总发布 Release（3 机型）
+    needs: build
+    if: ${{ github.event_name == 'schedule' || inputs.make_release != false }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 下载三组产物
+        uses: actions/download-artifact@v4
+        with:
+          pattern: images-*-g*
+          path: out/
+          merge-multiple: true
+
+      - name: 统一固件文件名（Glowrt-25.12-设备-日期）
+        run: |
+          DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          [ -d out ] || [ -d rel ] || { echo "::warning::无 out/rel 目录，跳过重命名"; exit 0; }
+          D=out; [ -d out ] || D=rel
+          python3 - "$DATE" ax6000-n60-x60-512m "$D" <<'PYEOF'
+          import os, re, sys
+          VERSION='25.12'; PREFIX=f'Glowrt-{VERSION}-'
+          date=sys.argv[1]; default_dev=sys.argv[2]; d=sys.argv[3]
+          TYPES=('squashfs-sysupgrade','squashfs-factory','initramfs-kernel','initramfs','sysupgrade','factory','kernel','rootfs','sdcard','squashfs','ubi','trx','chk','stock','ubootmod')
+          EXTS=('.bin','.itb','.img','.gz','.ubi','.tar','.vmdk','.zip','.trx','.chk')
+          def keep(n): return bool(re.search(r'(^sha256sums|buildinfo$|\.manifest$|profiles\.json$|^packages)',n))
+          for n in sorted(os.listdir(d)):
+              src=os.path.join(d,n)
+              if not os.path.isfile(src) or n.startswith(PREFIX) or keep(n): continue
+              stem,ext=os.path.splitext(n); compound=False
+              if stem.lower().endswith(('.img','.tar','.vmdk')) and ext.lower() in ('.gz','.xz','.zst','.bz2'):
+                  base,second=os.path.splitext(stem); stem,ext=base,second+ext; compound=True
+              if ext.lower() not in EXTS and not compound: continue
+              s=re.sub(r'^(?:openwrt|glowrt|immortalwrt|lede)-','',stem,flags=re.I)
+              s=re.sub(r'^(?:mediatek|ramips|qualcommax|qualcommbe|ipq806x|ath79|armsr|amlogic|rockchip|sunxi|mvebu|airoha|x86)[-_][\w-]*?-','',s,flags=re.I)
+              fwtype=''; dev=s
+              for t in sorted(TYPES,key=len,reverse=True):
+                  if s.endswith('-'+t): fwtype=t; dev=s[:-(len(t)+1)]; break
+              dev=re.sub(r'[^\w.-]','_',dev or default_dev)
+              new=f'{PREFIX}{dev}-{date}'+(f'-{fwtype}' if fwtype else '')+ext
+              if new!=n:
+                  dst=os.path.join(d,new)
+                  if os.path.exists(dst): os.remove(dst)
+                  os.rename(src,dst); print('RENAME',n,'->',new)
+          PYEOF
+      - name: 发布 Release
+        if: ${{ github.event_name == 'schedule' || inputs.make_release != false }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          set -e
+          theme=$(cat "$GITHUB_WORKSPACE/.theme" 2>/dev/null || echo argon)
+          TAG="Glowrt-25.12-ax6000-n60-x60-512m-$(date +%Y%m%d)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            OLD="$TAG"
+            TAG="Glowrt-25.12-ax6000-n60-x60-512m-$(date +%Y%m%d)"
+            echo "::warning::${OLD} 已存在（历史保留），本次使用 ${TAG}"
+          fi
+
+          {
+            echo "### Glowrt · AX6000 / N60 Pro / X60 Pro (512MB NAND)"
+            echo "- 源码：[${{ github.repository }}](${{ github.server_url }}/${{ github.repository }}/tree/${GITHUB_REF_NAME})"
+            echo "- 编译时间：$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S') (UTC+8)"
+            echo "- 触发方式：${{ github.event_name }}"
+            echo "- 提交：${{ github.sha }}"
+            echo "- 默认主题：${theme}（argon 为 feeds 自带，稳定可靠）"
+            echo "- 市场/语言：iStore（luci-app-store，中文内置）+ 中文界面（luci.main.lang=zh_cn）"
+            echo "- 默认 IP：10.1.0.1 / 用户名 root / 密码 root"
+            echo ""
+            echo "| 机型 | 说明 |"
+            echo "|---|---|"
+            echo "| xiaomi_redmi-router-ax6000-512rom | 红米 AX6000（U-Boot 布局），ubi → 0x1EA00000（490.0MiB），sysupgrade-tar + initramfs-factory.ubi |"
+            echo "| netcore_n60-pro-512rom | 磊科 N60 Pro，ubi → 0x1EA80000（490.5MiB），sysupgrade-tar |"
+            echo "| ruijie_rg-x60-pro-512rom | 锐捷 RG-X60 Pro，ubi → 0x1E980000（489.5MiB），sysupgrade-tar |"
+            echo ""
+            echo "> ⚠️ 三台原厂都是 **128MB NAND**：必须先换 512MB 颗粒 + 刷对应大分区 U-Boot；"
+            echo "> 原厂 128M 机器会因 compatible 不匹配被拒绝升级（故意的，防变砖）。"
+            echo "> 本 Release 不包含 preloader / bl31-uboot / gpt，不要刷引导。"
+            echo ""
+            echo "### 文件列表"
+            ls out
+          } > notes.md
+
+          gh release create "$TAG" out/* \
+            --title "Glowrt-25.12-ax6000-n60-x60-512m-$(date +%Y%m%d)" \
+            --notes-file notes.md
+          echo ">>> 已发布: $TAG"

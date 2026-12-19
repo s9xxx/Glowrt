@@ -1,0 +1,40 @@
+name: 🛠️ Glowrt ·  RAX3000M / XR30 (NAND 512M, lede 移植)
+
+# CMCC RAX3000M / XR30 NAND 512M（lede 分区方案，配方 diy.sh 扩 ubi 到 490MiB + IMAGE_SIZE 496128k）。
+# 单机型独立入口：matrix 并行调用统一构建入口 glowrt-build.yml，
+# 自动继承 argon+登录背景 / LuCI 中文 / quickstart 首页 / iStore(>=128M) /
+# 强制 IPK / 后台 10.1.0.1 root:root / ccache 8G / Release 命名 Glowrt-25.12-*-YYYYMMDD。
+# WiFi：构配方已内置 mt76 驱动+固件，构建时 zero-common.sh check_mtk798x_wifi 强校验，
+#       保证驱动进 .config、网络里有无线。
+# 定时：跟随 s9 主仓库错开策略（每 2 小时顺延，三四个并发）。
+on:
+  schedule:
+    - cron: '0 14 * * 5'
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glowrt-014xx5
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        target:
+          - mediatek_filogic_xr30_512m
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: ${{ matrix.target }}
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
