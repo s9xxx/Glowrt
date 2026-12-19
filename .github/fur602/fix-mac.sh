@@ -38,7 +38,7 @@ old2 = '''\tif [ -f ${b0dat} ] && ! grep -q "MacAddress=" ${b0dat}; then
 \tif [ -f ${b1dat} ] && ! grep -q "MacAddress=" ${b1dat}; then
 \t\t\tlocal b1mac="$(macaddr_add "$base_mac" 4)"
 \t\t\techo "MacAddress=$b1mac" >> ${b1dat}
-\t\tfi
+\tfi
 '''
 new2 = '''\t# FUR-602: use the MACs burned into Factory instead of random base_mac.
 \tif [ "$board" = "honor,fur-602" ]; then
@@ -52,7 +52,7 @@ new2 = '''\t# FUR-602: use the MACs burned into Factory instead of random base_m
 \tif [ -f ${b1dat} ] && ! grep -q "MacAddress=" ${b1dat}; then
 \t\t\tlocal b1mac="${b1mac_fix:-$(macaddr_add "$base_mac" 4)}"
 \t\t\techo "MacAddress=$b1mac" >> ${b1dat}
-\t\tfi
+\tfi
 '''
 if old2 not in s:
     raise SystemExit('::error::[fur602-mac] MacAddress block not matched')
