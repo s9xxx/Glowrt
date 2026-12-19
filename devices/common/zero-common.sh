@@ -509,7 +509,7 @@ cmd_verify() {
   check_mtk798x_wifi
   if [ -n "$BIN" ] && [ -d "$BIN" ]; then
     local mans mp
-    mans="$(find "$BIN" -maxdepth 1 -type f -name '*.manifest' 2>/dev/null | head -8 | tr '\n' ' ')"
+    mans="$(find "$BIN" -maxdepth 1 -type f -name '*.manifest' 2>/dev/null | tr '\n' ' ')"
     if [ -n "$mans" ]; then
       for mp in luci-theme-${THEME} luci-app-quickstart quickstart; do
         grep -qs "^${mp} " $mans || { echo "::error::[zero-common] manifest 里没有 ${mp}"; missing=1; }
