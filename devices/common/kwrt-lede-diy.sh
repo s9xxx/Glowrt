@@ -115,3 +115,8 @@ if [ -f devices/common/istore-zh.sh ]; then
 else
   echo "::error::devices/common/istore-zh.sh 缺失，iStore/中文修复未应用"; exit 1
 fi
+
+# 品牌 UI：路由器登录图标 + Glowrt 文案 + iStore 提到主菜单
+if [ -f devices/common/ui-brand.sh ]; then
+  bash devices/common/ui-brand.sh . || exit 1
+fi

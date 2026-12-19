@@ -194,7 +194,7 @@ if lid not in fav:
     fav.insert(0, lid)
 if not any(x.get('id') == lid for x in links):
     links.insert(0, {'id': lid, 'name': 'iStore 软件中心',
-                     'url': 'http://localhost/cgi-bin/luci/admin/services/store',
+                     'url': 'http://localhost/cgi-bin/luci/admin/store',
                      'glyph': 'store'})
 with open(p, 'w', encoding='utf-8', newline='\n') as f:
     json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
@@ -304,6 +304,11 @@ cmd_prepare() {
            luci-app-store luci-app-argon-config taskd luci-lib-taskd; do
     [ -f "package/$p/Makefile" ] || die "$p vendor 失败"
   done
+
+  # 品牌 UI：路由器登录图标 + Glowrt 文案 + iStore 提到主菜单
+  if [ -f "$COMMON_DIR/ui-brand.sh" ]; then
+    bash "$COMMON_DIR/ui-brand.sh" "$TOP"
+  fi
 
   # 自定义 Argon 登录背景图：argon 的 ucode 会扫描 background/ 下的
   # jpg/png/webp 随机选一张做登录页背景。把仓库内置背景图放进去。
