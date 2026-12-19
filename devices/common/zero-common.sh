@@ -38,6 +38,13 @@ case "$ARG2" in
 esac
 
 TOP="$(cd "$TOP" && pwd)"
+
+# 调用方可能传入带源码根前缀的配置/产物路径(如 verify openwrt openwrt/.config bin/...)，
+# 而下面会 cd 进 TOP，若不去重会变成 openwrt/openwrt/.config 导致「编译成功但校验假失败」。
+# 统一在这里把以 "$TOP/" 开头的路径剥掉前缀，保持相对 TOP。
+case "$CFG" in "$TOP"/*) CFG="${CFG#$TOP/}" ;; esac
+case "$BIN" in "$TOP"/*) BIN="${BIN#$TOP/}" ;; esac
+
 cd "$TOP"
 
 COMMON_DIR="$TOP/devices/common"
