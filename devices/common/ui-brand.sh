@@ -95,9 +95,17 @@ def patch_sysauth(s):
     return s.replace('<span class="brand-text">{{ hostname }}</span>', '<span class="brand-text">Glowrt</span>')
 
 def patch_header(s):
-    s = s.replace('<a class="brand" href="#">{{ hostname }}</a>', '<a class="brand" href="#">Glowrt</a>')
+    # 侧栏/顶栏品牌位加路由器图标（复用登录页 glowrt-router.svg）
+    icon = ('<img src="/luci-static/argon/img/glowrt-router.svg" alt="Glowrt" '
+            'style="height:24px;width:24px;vertical-align:middle;margin-right:8px;">')
+    brand = '<a class="brand" href="#">' + icon + 'Glowrt</a>'
+    brand_title = '<a class="brand" href="#" title="Glowrt">' + icon + 'Glowrt</a>'
+    # 上游原版（含 hostname）与已品牌化版本都覆盖，保证幂等
+    s = s.replace('<a class="brand" href="#">{{ hostname }}</a>', brand)
+    s = s.replace('<a class="brand" href="#">Glowrt</a>', brand)
+    s = s.replace('<a class="brand" href="#" title="{{ entityencode(hostname, true) }}">{{ hostname }}</a>', brand_title)
+    s = s.replace('<a class="brand" href="#" title="Glowrt">{{ hostname }}</a>', brand_title)
     return s.replace('title="{{ entityencode(hostname, true) }}"', 'title="Glowrt"')
-
 def patch_head_meta(s):
     s = s.replace('<title>{{ hostname }}{{', '<title>Glowrt{{')
     return s.replace('content="{{ hostname }} - LuCI"', 'content="Glowrt - LuCI"')
