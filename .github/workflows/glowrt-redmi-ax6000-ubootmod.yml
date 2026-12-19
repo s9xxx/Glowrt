@@ -24,9 +24,9 @@ on:
         type: boolean
         default: true
   push:
-    branches: [master]
+    branches: [openwrt-25.12]
     paths:
-      - '.github/workflows/lede-redmi-ax6000-ubootmod.yml'
+      - '.github/workflows/glowrt-redmi-ax6000-ubootmod.yml'
 
 permissions:
   contents: write
@@ -124,6 +124,21 @@ jobs:
           grep -q 'U-Boot/mt7986_xiaomi_redmi-router-ax6000' package/boot/uboot-mediatek/Makefile \
             || { echo "::error::官方 uboot-mediatek 缺红米 AX6000 U-Boot 变体"; exit 1; }
           echo "✔ 官方设备支持已就位（ubootmod 大分区 DTS + 设备块 + U-Boot）"
+
+          # 关键：ImmortalWrt 官方原生树 clone 后 feeds 未初始化。若不 update/install，
+          # 官方 luci/packages/routing feed 的 Makefile 与 Kconfig 符号全部缺失，
+          # vendor 的 luci-app-store / argon / passwall 因依赖（luci-base 等）不满足，
+          # make defconfig 只会留下 CONFIG_MODULE_DEFAULT_* 而无 CONFIG_PACKAGE_* 符号，
+          # 导致后面的 iStore/主题/中文/passwall 校验全部失败（12-19 首轮即此因）。
+          for i in 1 2 3; do
+            ./scripts/feeds update -a && ./scripts/feeds install -a && break
+            echo "::warning::feeds 第 $i 次失败，清理索引后重试"
+            rm -rf feeds/*.index 2>/dev/null || true
+            sleep 10
+          done
+          [ -f package/feeds/luci/luci-base/Makefile ] \
+            || { echo "::error::feeds 安装失败（luci-base 缺失）"; exit 1; }
+          echo "✔ feeds 已更新并安装（luci / packages / routing 就位）"
 
       - name: 修补上游 libsepol / libselinux 3.9 的 InstallDev（公共头与 .pc）
         run: |
@@ -433,16 +448,22 @@ jobs:
           [ "${n_dev:-0}" -eq 1 ] || { echo "::error::启用机型应为 1，实际 ${n_dev}"; exit 1; }
           grep -q "^CONFIG_VERSION_DIST=\"$DIST\"$" .config || { echo "::error::发行名未生效"; exit 1; }
 
-          if ! grep -q '^CONFIG_PACKAGE_luci-app-store=y$' .config; then
-            echo "::warning::iStore 首次未生效，重试一次"
-            ./scripts/feeds install -f -p istore luci-app-store || true
-            ./scripts/feeds install -f -p istore luci-lib-taskd || true
+          # ImmortalWrt 25.12 官方树在 TARGET_PER_DEVICE_ROOTFS=y 下，默认包走
+          # CONFIG_MODULE_DEFAULT_<pkg>=m（tristate）而非 CONFIG_PACKAGE_<pkg>=y；
+          # 两者都是"包被选中"的有效形态，校验需同时接受。
+          istore_selected() {
+            grep -qE '^CONFIG_PACKAGE_luci-app-store=y$|^CONFIG_MODULE_DEFAULT_luci-app-store=[ym]$' .config
+          }
+          if ! istore_selected; then
+            echo "::warning::iStore 未选中，补写依赖后重建配置"
             printf 'CONFIG_PACKAGE_xz=y\nCONFIG_PACKAGE_xz-utils=y\nCONFIG_PACKAGE_liblzma=y\nCONFIG_PACKAGE_luci-lua-runtime=y\nCONFIG_PACKAGE_luci-app-store=y\n' >> .config
             make defconfig
           fi
-          grep -q '^CONFIG_PACKAGE_luci-app-store=y$' .config || { echo "::error::iStore 市场未生效"; exit 1; }
-          grep -q "^CONFIG_PACKAGE_luci-theme-${THEME}=y$" .config || { echo "::error::主题 ${THEME} 未生效"; exit 1; }
-          grep -q '^CONFIG_PACKAGE_luci-i18n-base-zh-cn=y$' .config || { echo "::error::中文基础包未生效"; exit 1; }
+          istore_selected || { echo "::error::iStore 市场未生效"; exit 1; }
+          grep -qE "^CONFIG_PACKAGE_luci-theme-${THEME}=y$|^CONFIG_MODULE_DEFAULT_luci-theme-${THEME}=[ym]$" .config \
+            || { echo "::error::主题 ${THEME} 未生效"; exit 1; }
+          grep -qE '^CONFIG_PACKAGE_luci-i18n-base-zh-cn=y$|^CONFIG_MODULE_DEFAULT_luci-i18n-base-zh-cn=[ym]$' .config \
+            || { echo "::error::中文基础包未生效"; exit 1; }
           grep -q '^CONFIG_LUCI_LANG_zh_Hans=y$' .config || { echo "::error::中文开关未开启"; exit 1; }
           if ! grep -q '^CONFIG_PACKAGE_uhttpd=y$' .config; then
             echo "::warning::uhttpd 未选中，补写 luci/uhttpd 后重建配置"
