@@ -1,0 +1,42 @@
+name: 🛠️ Glowrt · MT798x 全系列
+
+# 定时任务：每周四启动；各 workflow 依次延后 2 小时，避免并发抢占 runner。
+# 多机型分组并行（matrix），缓存走 glowrt-build.yml 的全局 ccache。
+on:
+  schedule:
+    - cron: '0 00 * * 4'   # 每周四 UTC 00:00（北京时间 08:00）
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        target:
+          - mediatek_filogic_cmcc_mt7981
+          - mediatek_filogic_hy3000
+          - mediatek_filogic_tr3000_512
+          - mediatek_filogic_rax3000m_256m
+          - mediatek_filogic_mt7981
+          - mediatek_filogic_mt7986
+          - mediatek_filogic_mt798x_other
+          - mediatek_filogic_ikuai
+          - mediatek_filogic_bt_r320
+          - mediatek_filogic_lede_gap
+          - mediatek_filogic
+          - mediatek_mt7622
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: ${{ matrix.target }}
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit

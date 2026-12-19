@@ -1,0 +1,271 @@
+name: 🛠️ Glowrt 通用构建 (workflow_call)
+
+# 单一可信构建入口：devices/<target> 驱动机型配方，
+# devices/common/zero-common.sh 统一注入 argon+登录背景 / LuCI / 中文 /
+# quickstart 首页 / iStore(>=128M) / 强制 IPK(无 apk) / 品牌 Glowrt。
+# 9 个中文/主题/软件中心包通过 ccache 复用编译缓存加速。
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: devices/ 下的机型目录名
+        required: true
+        type: string
+      make_release:
+        description: 是否发布 Release
+        required: false
+        default: true
+        type: boolean
+      tag_prefix:
+        description: Release 标签前缀
+        required: false
+        default: Glowrt-25.12
+        type: string
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 机型目录（devices/ 下）
+        required: true
+        type: string
+      make_release:
+        description: 是否发布 Release
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glowrt-build-${{ inputs.target || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Shanghai
+  TARGET: ${{ inputs.target }}
+  TAG_PREFIX: ${{ inputs.tag_prefix || 'Glowrt-25.12' }}
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 8G
+  CCACHE_COMPRESS: "true"
+  CCACHE_NOHASHDIR: "true"
+  CCACHE_COMPILERCHECK: content
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: 检出 Glowrt 源码（含 devices/ 配方）
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 释放磁盘空间
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache /usr/local/share/boost \
+                      /usr/local/lib/node_modules /usr/lib/jvm \
+                      /usr/share/swift /usr/share/miniconda /usr/share/rust \
+                      /usr/share/kotlinc /usr/share/gradle-* /opt/az 2>/dev/null || true
+          sudo systemctl stop docker docker.socket 2>/dev/null || true
+          sudo rm -rf /var/lib/docker /var/lib/containerd 2>/dev/null || true
+          sudo apt-get clean
+          df -hT
+
+      - name: 安装编译依赖
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential clang flex bison g++ gawk \
+            gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
+            libelf-dev python3-dev python3-setuptools rsync unzip zlib1g-dev \
+            file wget ccache zstd swig time xsltproc subversion bc patch bzip2 \
+            libtool-bin pkg-config autoconf automake
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+
+      - name: 恢复 ccache（9 个主题/软件中心包随全量编译复用缓存）
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-Glowrt-${{ env.TARGET }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-Glowrt-${{ env.TARGET }}-
+            ccache-Glowrt-
+          save-always: true
+
+      - name: 校验机型配方
+        run: |
+          set -e
+          [ -d "devices/$TARGET" ] || { echo "::error::devices/$TARGET 不存在"; exit 1; }
+          [ -f "devices/common/zero-common.sh" ] || { echo "::error::zero-common.sh 缺失"; exit 1; }
+          echo "机型: devices/$TARGET"
+          echo "源码 commit: $(git rev-parse HEAD)"
+
+      - name: 应用机型 diy / 补丁
+        run: |
+          set -euo pipefail
+          git_clone_path() {
+            trap 'rm -rf "$tmpdir"' EXIT
+            branch="$1" rurl="$2" mv="$3"
+            [[ "$mv" != "mv" ]] && shift 2 || shift 3
+            rootdir="$PWD"
+            tmpdir="$(mktemp -d)" || exit 1
+            git clone -q -b "$branch" --depth 1 --filter=blob:none --sparse "$rurl" "$tmpdir"
+            (cd "$tmpdir" && git sparse-checkout init --cone && git sparse-checkout set "$@")
+            if [[ "$mv" != "mv" ]]; then cp -rn "$tmpdir"/* "$rootdir"/; else mv -n "$tmpdir"/* "$rootdir"/; fi
+            cd "$rootdir"
+          }
+          export -f git_clone_path
+          export REPO_TOKEN="${{ secrets.GITHUB_TOKEN }}"
+
+          if [ -d "devices/$TARGET/diy" ]; then
+            cp -a "devices/$TARGET/diy/." ./
+            echo "[ok] 已覆盖 devices/$TARGET/diy/"
+          fi
+          if [ -f "devices/$TARGET/diy.sh" ]; then
+            bash "devices/$TARGET/diy.sh"
+          fi
+          mkdir -p "devices/$TARGET/patches"
+          find "devices/$TARGET/patches" -maxdepth 1 -type f -name '*.revert.patch' -print0 2>/dev/null \
+            | sort -z | xargs -0 -r -n1 patch -d . -R --no-backup-if-mismatch -p1 -F 1 || true
+          find "devices/$TARGET/patches" -maxdepth 1 -type f -name '*.patch' \
+            ! -name '*.revert.patch' ! -name '*.bin.patch' -print0 2>/dev/null \
+            | sort -z | xargs -0 -r -n1 patch -d . --no-backup-if-mismatch -p1 -F 1 || true
+
+      - name: 更新 feeds（带重试）
+        run: |
+          set -o pipefail
+          for i in 1 2 3; do
+            if ./scripts/feeds update -a && ./scripts/feeds install -a; then echo "[ok] feeds 完成"; exit 0; fi
+            echo "::warning::feeds 第 $i 次失败"; rm -rf feeds; sleep 15
+          done
+          echo "::error::feeds update/install 连续失败"; exit 1
+
+      - name: 生成 .config（argon+背景/LuCI/中文/quickstart/IPK）
+        run: |
+          set -euo pipefail
+          cat devices/common/.config "devices/$TARGET/.config" > .config
+          echo >> .config
+          bash devices/common/zero-common.sh prepare
+          bash devices/common/zero-common.sh config .config
+          rm -f tmp/.packageinfo tmp/.config-package.in
+          make defconfig
+          bash devices/common/zero-common.sh force .config
+          echo "===== 目标机型 ====="
+          grep -E '^CONFIG_TARGET_DEVICE_.*=y$' .config | head -40 || true
+          bash devices/common/zero-common.sh verify .config
+
+      - name: 下载并编译（ccache 加速）
+        run: |
+          set -e
+          mkdir -p "$CCACHE_DIR"
+          make -j"$(nproc)" download < /dev/null || echo "::warning::部分下载失败，编译阶段重试"
+          find dl -size -1024c -exec rm -f {} \; 2>/dev/null || true
+          set -o pipefail
+          ccache -z 2>/dev/null || true
+          if make -j"$(nproc)" 2>&1 | tee build.log; then
+            echo "[ok] 编译成功"
+          else
+            fail=$(grep -oE 'ERROR: (package|target)/[^ ]+ failed to build' build.log | head -1 | awk '{print $2}' || true)
+            if [ -n "$fail" ]; then make -j1 V=s "$fail/compile" 2>&1 | tail -150 || true
+            else make -j1 V=s 2>&1 | tail -150 || true; fi
+            exit 1
+          fi
+          echo "===== ccache 统计 ====="
+          ccache -s 2>/dev/null || true
+
+      - name: 收集产物并校验 manifest
+        run: |
+          set -e
+          OUT="$GITHUB_WORKSPACE/out"
+          mkdir -p "$OUT"
+          find bin/targets -type f \
+            \( -name '*sysupgrade*.bin' -o -name '*sysupgrade*.img.gz' \
+               -o -name '*factory*.bin' -o -name '*sdcard*.img.gz' \) \
+            ! -name '*.json' -exec cp -f {} "$OUT"/ \;
+          shopt -s nullglob
+          files=("$OUT"/*)
+          [ "${#files[@]}" -gt 0 ] || { echo "::error::没有产出固件"; exit 1; }
+          BIN=$(find bin/targets -type f -name '*.manifest' -printf '%h\n' 2>/dev/null | head -1 || true)
+          if [ -n "$BIN" ]; then
+            bash devices/common/zero-common.sh verify .config "$BIN"
+          fi
+          (cd "$OUT" && sha256sum ./* > sha256sums.txt)
+          ls -lh "$OUT"
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ env.TARGET }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: ${{ inputs.make_release }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 下载产物
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-${{ env.TARGET }}
+          path: rel
+      - name: 统一固件文件名（Glowrt-25.12-设备-日期）
+        run: |
+          DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          D=rel
+          python3 - "$DATE" "$TARGET" "$D" <<'PYEOF'
+          import os, re, sys
+          VERSION='25.12'; PREFIX=f'Glowrt-{VERSION}-'
+          date=sys.argv[1]; default_dev=sys.argv[2]; d=sys.argv[3]
+          TYPES=('squashfs-sysupgrade','squashfs-factory','initramfs-kernel','initramfs','sysupgrade','factory','kernel','rootfs','sdcard','squashfs','ubi','trx','chk','stock','ubootmod')
+          EXTS=('.bin','.itb','.img','.gz','.ubi','.tar','.vmdk','.zip','.trx','.chk')
+          def keep(n): return bool(re.search(r'(^sha256sums|buildinfo$|\.manifest$|profiles\.json$|^packages)',n))
+          for n in sorted(os.listdir(d)):
+              src=os.path.join(d,n)
+              if not os.path.isfile(src) or n.startswith(PREFIX) or keep(n): continue
+              stem,ext=os.path.splitext(n); compound=False
+              if stem.lower().endswith(('.img','.tar','.vmdk')) and ext.lower() in ('.gz','.xz','.zst','.bz2'):
+                  base,second=os.path.splitext(stem); stem,ext=base,second+ext; compound=True
+              if ext.lower() not in EXTS and not compound: continue
+              s=re.sub(r'^(?:openwrt|glowrt|immortalwrt|lede|zerowrt)-','',stem,flags=re.I)
+              s=re.sub(r'^(?:mediatek|ramips|qualcommax|qualcommbe|ipq806x|ath79|armsr|amlogic|rockchip|sunxi|mvebu|airoha|x86)[-_][\w-]*?-','',s,flags=re.I)
+              fwtype=''; dev=s
+              for t in sorted(TYPES,key=len,reverse=True):
+                  if s.endswith('-'+t): fwtype=t; dev=s[:-(len(t)+1)]; break
+              dev=re.sub(r'[^\w.-]','_',dev or default_dev)
+              new=f'{PREFIX}{dev}-{date}'+(f'-{fwtype}' if fwtype else '')+ext
+              if new!=n:
+                  dst=os.path.join(d,new)
+                  if os.path.exists(dst): os.remove(dst)
+                  os.rename(src,dst); print('RENAME',n,'->',new)
+          PYEOF
+      - name: 发布 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          TAG="${{ env.TAG_PREFIX }}-${{ env.TARGET }}-$DATE"
+          {
+            echo "### Glowrt 机型：${TARGET}"
+            echo "- 主题：argon + 自定义登录背景"
+            echo "- Web：LuCI + 中文 + quickstart 首页（内置 iStore 入口）"
+            echo "- 软件中心：>=128M 闪存机型注入 iStore / taskd / nginx"
+            echo "- 包格式：IPK/opkg（无 apk）"
+            echo "- 缓存：ccache（argon/quickstart/iStore/nginx/taskd 等包加速）"
+            echo "- 运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > notes.md
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "Glowrt-25.12-${TARGET}-$DATE" --notes-file notes.md
+          ok=0
+          for i in 1 2 3 4 5; do
+            if gh release upload "$TAG" rel/* --repo "$GITHUB_REPOSITORY" --clobber; then ok=1; break; fi
+            sleep 10
+          done
+          [ "$ok" -eq 1 ] || { echo "::error::Release 上传失败"; exit 1; }

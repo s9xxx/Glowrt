@@ -1,0 +1,25 @@
+name: 🛠️ Glowrt · Lede GAP 机型
+
+# 定时任务：每周四启动；各 workflow 依次延后 2 小时，避免并发抢占 runner。
+# 多机型分组并行（matrix），缓存走 glowrt-build.yml 的全局 ccache。
+on:
+  schedule:
+    - cron: '0 08 * * 4'   # 每周四 UTC 08:00（北京时间 16:00）
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: mediatek_filogic_lede_gap
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit

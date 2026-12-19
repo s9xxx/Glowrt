@@ -1,0 +1,36 @@
+name: 🛠️ Glowrt · 高通 IPQ/Qualcomm
+
+# 定时任务：每周四启动；各 workflow 依次延后 2 小时，避免并发抢占 runner。
+# 多机型分组并行（matrix），缓存走 glowrt-build.yml 的全局 ccache。
+on:
+  schedule:
+    - cron: '0 02 * * 4'   # 每周四 UTC 02:00（北京时间 10:00）
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        target:
+          - qualcommax_ipq50xx
+          - qualcommax_ipq60xx
+          - qualcommax_ipq807x
+          - qualcommbe_ipq53xx
+          - ipq806x_generic
+          - ipq40xx_generic
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: ${{ matrix.target }}
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
