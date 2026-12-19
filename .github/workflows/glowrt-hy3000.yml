@@ -9,7 +9,7 @@ name: 🛠️ Glowrt ·  Philips HY3000 (MT7981)
 # 定时：跟随 s9 主仓库错开策略（每 2 小时顺延，三四个并发）。
 on:
   schedule:
-    - cron: '0 0 * * 5'
+    - cron: '0 16 * * 0'
   workflow_dispatch:
     inputs:
       make_release:
