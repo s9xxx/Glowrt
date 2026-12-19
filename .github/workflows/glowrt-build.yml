@@ -318,6 +318,7 @@ jobs:
                   base,second=os.path.splitext(stem); stem,ext=base,second+ext; compound=True
               if ext.lower() not in EXTS and not compound: continue
               s=re.sub(r'^(?:openwrt|glowrt|immortalwrt|lede|zerowrt)-','',stem,flags=re.I)
+              s=re.sub(r'^[0-9][0-9.]+-snapshot-r[0-9]+-[0-9a-f]{7,}-', '', s, flags=re.I)
               s=re.sub(r'^(?:mediatek|ramips|qualcommax|qualcommbe|ipq806x|ath79|armsr|amlogic|rockchip|sunxi|mvebu|airoha|x86)[-_][\w-]*?-','',s,flags=re.I)
               fwtype=''; dev=s
               for t in sorted(TYPES,key=len,reverse=True):
