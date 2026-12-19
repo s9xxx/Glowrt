@@ -450,7 +450,10 @@ jobs:
           - MAC 固化：以 Factory 分区为准（标签=0x04-2，WAN=标签，LAN=标签+1，WiFi=0x04/0x0a），不再随启动漂移
           EOF
           n=0
+          # 关键：脚本已 cd src，源码 remote 指向 immortalwrt-mt798x-6.6，
+          # gh 会从 cwd 的 remote 推断仓库导致发到错的仓库（403）。显式指定本 workflow 所在仓库。
           until gh release create "$TAG" "$B"/*honor_fur-602* \
+            --repo "$GITHUB_REPOSITORY" \
             --title "Glowrt-25.12-fur602-$(date +%Y%m%d)" \
             --notes-file /tmp/fur602-notes.md; do
             n=$((n + 1))
@@ -459,7 +462,7 @@ jobs:
             sleep 60
           done
           for i in 1 2 3 4 5; do
-            if gh release upload "$TAG" "$B"/*honor_fur-602* --clobber; then
+            if gh release upload "$TAG" "$B"/*honor_fur-602* --repo "$GITHUB_REPOSITORY" --clobber; then
               echo ">>> 已发布/更新: $TAG"
               break
             fi
