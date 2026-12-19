@@ -101,6 +101,15 @@ jobs:
             echo ">>> 已修复 ap_ioctl.c 缺失的 include"
           fi
 
+      - name: 修复 FUR-602 MAC 地址漂移（Factory 二进制 MAC 固化）
+        run: |
+          set -e
+          cd src
+          bash "$GITHUB_WORKSPACE/.github/fur602/fix-mac.sh"
+          grep -q 'mtd_get_mac_binary Factory 0x4' target/linux/mediatek/filogic/base-files/etc/board.d/02_network
+          test -x files/etc/uci-defaults/zzz-fur602-mac
+          echo ">>> FUR-602 MAC 映射：标签=Factory(0x04)-2, WAN=标签, LAN=标签+1, WiFi=Factory(0x04/0x0a)"
+
       - name: 释放磁盘空间
         uses: coder-xiaomo/free-disk-space@main
         with:
@@ -256,6 +265,9 @@ jobs:
             || { echo "::error::luci-theme-argon 主题未启用"; exit 1; }
           grep -Eq '^CONFIG_LUCI_LANG_zh_Hans=y$' .config \
             || { echo "::error::简体中文未启用"; exit 1; }
+          echo "===== MAC 固化 ====="
+          test -x files/etc/uci-defaults/zzz-fur602-mac \
+            || { echo "::error::FUR-602 MAC 固化脚本缺失"; exit 1; }
           echo "✔ 配置校验通过"
 
       - name: 写入 uci-defaults（默认主题 / 中文 / 无线增强）
@@ -435,6 +447,7 @@ jobs:
           - argon 主题（跟随本仓库）
           - 闭源 MTK WiFi 全栈 + 硬件 NAT 加速
           - 无线首启增强：CN 国码、5G 160MHz、802.11k/v/r
+          - MAC 固化：以 Factory 分区为准（标签=0x04-2，WAN=标签，LAN=标签+1，WiFi=0x04/0x0a），不再随启动漂移
           EOF
           n=0
           until gh release create "$TAG" "$B"/*honor_fur-602* \
