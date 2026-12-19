@@ -32,12 +32,6 @@ on:
         description: '编译完成后发布 Release'
         type: boolean
         default: true
-  # 改本文件即自动跑一次，方便自测（没法用 API 触发 workflow_dispatch）
-  push:
-    branches: [openwrt-25.12]
-    paths:
-      - '.github/workflows/ax6000-n60-x60-512m.yml'
-      - '.github/scripts/**'
 permissions:
   contents: write
 
@@ -260,7 +254,7 @@ jobs:
           # 而 vendor 的 iStore/taskd/nginx 都是 IPK 包，镜像阶段会报 no such package。
           sed -i '/^CONFIG_USE_APK=/d' .config
           sed -i '/^# CONFIG_USE_APK is not set$/d' .config
-          echo 'CONFIG_USE_APK=n' >> .config
+          echo '# CONFIG_USE_APK is not set' >> .config
           grep -qE '^CONFIG_PACKAGE_opkg=y$' .config || echo 'CONFIG_PACKAGE_opkg=y' >> .config
           echo '>>> 已强制 IPK/opkg（关闭 APK）'
 
