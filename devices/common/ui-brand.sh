@@ -1,12 +1,79 @@
 #!/bin/bash
-# Glowrt UI 品牌化：路由器登录图标 + 三处 OpenWrt 文案 + iStore 提到主菜单
-# 在 OpenWrt 源码根目录执行；对树内 vendor 的 argon / iStore 包幂等修改。
+# Glowrt UI 品牌化：路由器登录图标 + 三处 OpenWrt 文案 + iStore 提到主菜单 + 无线品牌 SSID
+# 在 OpenWrt 源码根目录执行；对树内 vendor 的 argon/iStore 包与 wifi-scripts 模板幂等修改。
 set -euo pipefail
 ROOT="$(cd "${1:-.}" && pwd)"
 cd "$ROOT"
+
+# ---- 1) 无线默认 SSID ----
+# 25.12 首次启动由 wifi-scripts/lib/wifi/mac80211.uc 生成 /etc/config/wireless，
+# 默认 SSID 写死 OpenWrt。这里按 band 注入品牌名：
+#   2.4G -> Glowrt-2.4G ; 第一个 5G -> Glowrt-5G ; 第二个 5G -> Glowrt-5G2 ; 6G -> Glowrt-6G
+# 名称来自 devices/common/ui-profile.conf（单一事实源）。
+SSID_2G="Glowrt-2.4G"
+SSID_5G="Glowrt-5G"
+SSID_6G="Glowrt-6G"
+PROFILE="$ROOT/devices/common/ui-profile.conf"
+if [ -f "$PROFILE" ]; then
+  . "$PROFILE"
+  SSID_2G="${WIFI_SSID_2G:-$SSID_2G}"
+  SSID_5G="${WIFI_SSID_5G:-$SSID_5G}"
+  SSID_6G="${WIFI_SSID_6G:-$SSID_6G}"
+fi
+python3 - "$ROOT" "$SSID_2G" "$SSID_5G" "$SSID_6G" <<'PY'
+import io, os, sys
+root, s2, s5, s6 = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+cands = [
+    os.path.join(root, 'package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc'),
+    os.path.join(root, 'package/base-files/files/lib/wifi/mac80211.uc'),
+]
+p = next((x for x in cands if os.path.isfile(x)), None)
+if not p:
+    print('::warning::[ui-brand] 未找到 mac80211.uc，跳过 WiFi SSID 品牌化')
+    raise SystemExit(0)
+s = io.open(p, encoding='utf-8', errors='replace').read()
+if 'glowrt_ssid' in s:
+    print('[ui-brand] WiFi SSID 品牌化已应用（幂等跳过）')
+    raise SystemExit(0)
+out, injected = [], False
+for line in s.splitlines(True):
+    if not injected and 'band_name = lc(band_name);' in line:
+        ind = line[:len(line) - len(line.lstrip())]
+        out += [line, '\n',
+                ind + 'let glowrt_ssid = "Glowrt";\n',
+                ind + 'if (band_name == "2g")\n',
+                ind + '\tglowrt_ssid = "%s";\n' % s2,
+                ind + 'else if (band_name == "5g") {\n',
+                ind + '\tglowrt_5g++;\n',
+                ind + '\tif (glowrt_5g == 1)\n',
+                ind + '\t\tglowrt_ssid = "%s";\n' % s5,
+                ind + '\telse\n',
+                ind + '\t\tglowrt_ssid = "%s" + glowrt_5g;\n' % s5,
+                ind + '}\n',
+                ind + 'else if (band_name == "6g")\n',
+                ind + '\tglowrt_ssid = "%s";\n' % s6]
+        injected = True
+    else:
+        out.append(line)
+s = ''.join(out)
+if not injected:
+    print('::warning::[ui-brand] mac80211.uc 未匹配 band_name 行，SSID 未改')
+else:
+    s = s.replace('let idx = 0;', 'let idx = 0;\nlet glowrt_5g = 0;', 1)
+    old = "set ${si}.ssid='${defaults?.ssid || \"OpenWrt\"}'"
+    new = "set ${si}.ssid='${glowrt_ssid}'"
+    if old in s:
+        s = s.replace(old, new)
+    else:
+        print('::warning::[ui-brand] mac80211.uc 未匹配默认 SSID 行，SSID 未改')
+    io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
+    print('[ui-brand] WiFi SSID 已设：2.4G=%s / 5G=%s(第2个5G自动+序号) / 6G=%s' % (s2, s5, s6))
+PY
+
+# ---- 2) 路由器登录图标 + Glowrt 文案 + iStore 主菜单 ----
 pick() { for d in "$@"; do [ -f "$d/Makefile" ] && { echo "$d"; return 0; }; done; return 1; }
 
-THEME="$(pick package/luci-theme-argon package/feeds/kiddin9/luci-theme-argon)" || { echo "::warning::[ui-brand] 未找到 luci-theme-argon，跳过"; exit 0; }
+THEME="$(pick package/luci-theme-argon package/feeds/kiddin9/luci-theme-argon)" || { echo "::warning::[ui-brand] 未找到 luci-theme-argon，跳过主题部分"; exit 0; }
 STORE="$(pick package/luci-app-store package/feeds/kiddin9/luci-app-store)" || STORE=""
 
 python3 - "$THEME" "$STORE" "$ROOT" <<'PY'
@@ -65,4 +132,4 @@ if store:
             if f.endswith(('.htm', '.js', '.json', '.lua', '.uc')):
                 rw(os.path.join(base, f), lambda s: s.replace('admin/services/store', 'admin/store'))
 PY
-echo "[ui-brand] 已应用：路由器图标 + Glowrt 文案 + iStore 主菜单"
+echo "[ui-brand] 已应用：路由器图标 + Glowrt 文案 + iStore 主菜单 + WiFi 品牌 SSID"
