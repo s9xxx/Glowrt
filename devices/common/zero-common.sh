@@ -399,11 +399,11 @@ cmd_config() {
   grep -qE "^${LUCI_LANG_KCONFIG}$" "$CFG" || echo "$LUCI_LANG_KCONFIG" >> "$CFG"
   # 统一包格式：ipk（默认）关闭 APK 并确保 opkg；apk 模式则相反
   if [ "$PKG_FORMAT" = "apk" ]; then
-    sed -i 's/^CONFIG_USE_APK=n$/CONFIG_USE_APK=y/' "$CFG"
+    sed -i -e 's/^# CONFIG_USE_APK is not set$/CONFIG_USE_APK=y/' -e 's/^CONFIG_USE_APK=n$/CONFIG_USE_APK=y/' "$CFG"
     grep -qE '^CONFIG_USE_APK=y$' "$CFG" || echo 'CONFIG_USE_APK=y' >> "$CFG"
   else
-    sed -i 's/^CONFIG_USE_APK=y$/CONFIG_USE_APK=n/' "$CFG"
-    grep -qE '^CONFIG_USE_APK=n$' "$CFG" || echo 'CONFIG_USE_APK=n' >> "$CFG"
+    sed -i -E 's/^(CONFIG_USE_APK=[yn]|# CONFIG_USE_APK is not set)$/# CONFIG_USE_APK is not set/' "$CFG"
+    grep -qE '^# CONFIG_USE_APK is not set$' "$CFG" || echo '# CONFIG_USE_APK is not set' >> "$CFG"
     grep -qE '^CONFIG_PACKAGE_opkg=y$' "$CFG" || echo 'CONFIG_PACKAGE_opkg=y' >> "$CFG"
   fi
   # 全量中文包候选，Kconfig 会只保留已选应用的语言包
@@ -435,11 +435,11 @@ cmd_force() {
   force_on "$THEME_CONFIG"
   # 包格式：ipk 确保 opkg 在、APK 关；apk 模式反之
   if [ "$PKG_FORMAT" = "apk" ]; then
-    sed -i 's/^CONFIG_USE_APK=n$/CONFIG_USE_APK=y/' "$CFG"
+    sed -i -e 's/^# CONFIG_USE_APK is not set$/CONFIG_USE_APK=y/' -e 's/^CONFIG_USE_APK=n$/CONFIG_USE_APK=y/' "$CFG"
     grep -qE '^CONFIG_USE_APK=y$' "$CFG" || echo 'CONFIG_USE_APK=y' >> "$CFG"
   else
-    sed -i 's/^CONFIG_USE_APK=y$/CONFIG_USE_APK=n/' "$CFG"
-    grep -qE '^CONFIG_USE_APK=n$' "$CFG" || echo 'CONFIG_USE_APK=n' >> "$CFG"
+    sed -i -E 's/^(CONFIG_USE_APK=[yn]|# CONFIG_USE_APK is not set)$/# CONFIG_USE_APK is not set/' "$CFG"
+    grep -qE '^# CONFIG_USE_APK is not set$' "$CFG" || echo '# CONFIG_USE_APK is not set' >> "$CFG"
     force_on opkg
   fi
   grep -qE "^${LUCI_LANG_KCONFIG}$" "$CFG" || echo "$LUCI_LANG_KCONFIG" >> "$CFG"
