@@ -233,7 +233,7 @@ jobs:
               if stem.lower().endswith(('.img','.tar','.vmdk')) and ext.lower() in ('.gz','.xz','.zst','.bz2'):
                   base,second=os.path.splitext(stem); stem,ext=base,second+ext; compound=True
               if ext.lower() not in EXTS and not compound: continue
-              s=re.sub(r'^(?:openwrt|glowrt|immortalwrt|lede)-','',stem,flags=re.I)
+              s=re.sub(r'^(?:openwrt|glowrt|immortalwrt|kwrt|lede|zerowrt|istoreos)-','',stem,flags=re.I)
               s=re.sub(r'^[0-9][0-9.]+-snapshot-r[0-9]+-[0-9a-f]{7,}-', '', s, flags=re.I)
               s=re.sub(r'^(?:mediatek|ramips|qualcommax|qualcommbe|ipq806x|ath79|armsr|amlogic|rockchip|sunxi|mvebu|airoha|x86)[-_][\w-]*?-','',s,flags=re.I)
               fwtype=''; dev=s
