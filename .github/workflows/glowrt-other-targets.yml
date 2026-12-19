@@ -1,10 +1,10 @@
-name: 🛠️ Glowrt · 其他 Target 分组
+name: 🛠️ Glowrt · 其他 Target（手动触发）
 
-# 定时任务：每周四启动；各 workflow 依次延后 2 小时，避免并发抢占 runner。
-# 多机型分组并行（matrix），缓存走 glowrt-build.yml 的全局 ccache。
+# 收纳未被按平台 yml 覆盖的机型（armsr / ath79 / mvebu / sunxi）。
+# 无定时 cron，仅在 Actions 手动触发；如后续要纳入定时，取消下面 schedule 注释即可。
 on:
-  schedule:
-    - cron: '0 04 * * 4'   # 每周四 UTC 04:00（北京时间 12:00）
+  # schedule:
+  #   - cron: '0 8 * * 5'
   workflow_dispatch:
     inputs:
       make_release:
@@ -22,22 +22,11 @@ jobs:
       max-parallel: 4
       matrix:
         target:
-          - airoha_an7581
-          - amlogic_meson
-          - amlogic_meson8b
           - armsr_armv8
           - ath79_nand
-          - bcm27xx_bcm2710
-          - bcm27xx_bcm2711
-          - bcm27xx_bcm2712
           - mvebu_cortexa9
-          - ramips_mt7620
-          - ramips_mt7621
-          - ramips_mt76x8
-          - rockchip_armv8
           - sunxi_cortexa53
           - sunxi_cortexa7
-          - x86_64
     uses: ./.github/workflows/glowrt-build.yml
     with:
       target: ${{ matrix.target }}

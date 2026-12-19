@@ -18,17 +18,22 @@ import os
 import re
 import sys
 
-BASE = [
-    'luci-app-store', 'taskd', 'luci-lib-taskd', 'luci-lib-xterm', 'xz-utils',
-    'luci-app-ttyd', 'luci-i18n-ttyd-zh-cn', 'luci-nginx',
-    '-uhttpd', '-uhttpd-mod-ubus',
-]
-OPTIONAL = ['luci-i18n-store-zh-cn']
+# 包清单 / 容量门槛来自 devices/common/ui-profile.conf，由 zero-common.sh 通过
+# 环境变量传入；未传入时用历史默认值，保证旧 workflow / 直接调用向下兼容。
+_DEFAULT_PKGS = (
+    'luci-app-store taskd luci-lib-taskd luci-lib-xterm xz-utils '
+    'luci-app-ttyd luci-i18n-ttyd-zh-cn luci-nginx -uhttpd -uhttpd-mod-ubus '
+    'luci-i18n-store-zh-cn'
+)
+BASE = os.environ.get('GLOWRT_128M_PACKAGES', _DEFAULT_PKGS).split()
+OPTIONAL = [p for p in BASE if p == 'luci-i18n-store-zh-cn'] or ['luci-i18n-store-zh-cn']
+# BASE 里已含 optional 项时避免重复注入
+BASE = [p for p in BASE if p not in OPTIONAL]
+MIN_KB = int(os.environ.get('GLOWRT_128M_MIN_MB', '128')) * 1024
 
 DEFINE_RE = re.compile(r'^define Device/([A-Za-z0-9_.\-]+)\s*$')
 ENDEF_RE = re.compile(r'^endef\s*$')
 SIZE_RE = re.compile(r'IMAGE_SIZE\s*:?=\s*(\S+)')
-MIN_KB = 128 * 1024
 
 
 def size_to_kb(value):
@@ -111,3 +116,4 @@ def main(argv):
 
 if __name__ == '__main__':
     sys.exit(main(sys.argv))
+

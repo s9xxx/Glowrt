@@ -44,6 +44,35 @@ COMMON_DIR="$TOP/devices/common"
 PACKAGES_COMMON="$COMMON_DIR/packages-common.txt"
 MARKER="$TOP/.zero-vendor/.prepared"
 
+# ---- 载入通用界面 Profile（单一事实来源）----
+# 若存在 ui-profile.conf，则以它为唯一参数来源；缺省值与当前已验证行为完全一致，
+# 因此不了解 profile 的旧机型 / 旧 workflow 调用本脚本时行为保持不变（向后兼容）。
+PROFILE_FILE="$COMMON_DIR/ui-profile.conf"
+[ -f "$PROFILE_FILE" ] && . "$PROFILE_FILE"
+
+# 所有变量给出与历史硬编码一致的默认值
+BRAND="${BRAND:-Glowrt}"
+PKG_FORMAT="${PKG_FORMAT:-ipk}"
+THEME="${THEME:-argon}"
+THEME_CONFIG="${THEME_CONFIG:-luci-app-argon-config}"
+LOGIN_BG="${LOGIN_BG:-glowrt-login.png}"
+LANG="${LANG:-zh_cn}"
+LUCI_LANG_KCONFIG="${LUCI_LANG_KCONFIG:-CONFIG_LUCI_LANG_zh_Hans=y}"
+HOMEPAGE="${HOMEPAGE:-quickstart}"
+NETWORK_GUIDE="${NETWORK_GUIDE:-1}"
+HOME_ISTORE_ENTRY="${HOME_ISTORE_ENTRY:-1}"
+ISTORE="${ISTORE:-1}"
+ISTORE_MIN_FLASH_MB="${ISTORE_MIN_FLASH_MB:-128}"
+PKG_CORE="${PKG_CORE:-opkg luci luci-base luci-compat luci-mod-admin-full rpcd uhttpd uhttpd-mod-ubus}"
+PKG_THEME="${PKG_THEME:-luci-theme-argon luci-app-argon-config luci-i18n-argon-config-zh-cn}"
+PKG_LANG="${PKG_LANG:-luci-i18n-base-zh-cn luci-i18n-ttyd-zh-cn}"
+PKG_HOME="${PKG_HOME:-quickstart luci-app-quickstart luci-lua-runtime}"
+PKG_EXTRA="${PKG_EXTRA:-ca-certificates wget-ssl curl}"
+VENDOR_KIDDEN9_URL="${VENDOR_KIDDEN9_URL:-https://github.com/kiddin9/op-packages.git}"
+VENDOR_KIDDEN9_BRANCH="${VENDOR_KIDDEN9_BRANCH:-main}"
+VENDOR_THEME_CONFIG_URL="${VENDOR_THEME_CONFIG_URL:-https://github.com/jerrykuku/luci-app-argon-config.git}"
+VENDOR_THEME_CONFIG_BRANCH="${VENDOR_THEME_CONFIG_BRANCH:-master}"
+
 log() { echo "[zero-common] $*"; }
 die() { echo "::error::[zero-common] $*" >&2; exit 1; }
 
@@ -91,12 +120,17 @@ vendor_from() {
 }
 
 cmd_patch_quickstart() {
-  log "修正 quickstart 首页与中文"
+  log "修正 quickstart 首页与中文（HOMEPAGE=${HOMEPAGE}, NETWORK_GUIDE=${NETWORK_GUIDE}）"
   local ctrl="package/luci-app-quickstart/luasrc/controller/quickstart.lua"
   [ -f "$ctrl" ] || die "quickstart controller 缺失"
-  python3 <<'PY'
+  # 语言代码：zh_cn -> zh-cn（Vue 前端用连字符）；auto 时保持英文不写死
+  local vue_lang="${LANG/_/-}"
+  [ "$LANG" = "auto" ] && vue_lang="en"
+  GLOWRT_VUE_LANG="$vue_lang" GLOWRT_NETWORK_GUIDE="$NETWORK_GUIDE" python3 <<'PY'
 import io, os, re
 ctrl = 'package/luci-app-quickstart/luasrc/controller/quickstart.lua'
+vue_lang = os.environ.get('GLOWRT_VUE_LANG', 'zh-cn')
+net_guide = os.environ.get('GLOWRT_NETWORK_GUIDE', '1') == '1'
 s = io.open(ctrl, encoding='utf-8', errors='replace').read()
 s = s.replace('if luci.sys.call("pgrep quickstart >/dev/null") == 0 then', 'if true then', 1)
 s = s.replace('luci.http.redirect(luci.dispatcher.build_url("admin", "status"))',
@@ -104,9 +138,10 @@ s = s.replace('luci.http.redirect(luci.dispatcher.build_url("admin", "status"))'
 s, n = re.subn(
     r'entry\(\{"admin", "quickstart"\}, template\("quickstart/home"\)[^\n]*?\)\.leaf = true',
     'entry({"admin", "quickstart"}, template("quickstart/home"), _("首页"), 1).leaf = true', s)
-s = re.sub(r'i18n\.translate\(\s*["\']quickstart_vue_lang["\']\s*\)', '"zh-cn"', s)
-s = s.replace('_("NetworkGuide")', '"网络向导"').replace('_("NetworkPort")', '"网口配置"')
-s = s.replace('_("QuickStart")', '"快速启动"')
+s = re.sub(r'i18n\.translate\(\s*["\']quickstart_vue_lang["\']\s*\)', '"%s"' % vue_lang, s)
+if net_guide:
+    s = s.replace('_("NetworkGuide")', '"网络向导"')
+s = s.replace('_("NetworkPort")', '"网口配置"').replace('_("QuickStart")', '"快速启动"')
 io.open(ctrl, 'w', encoding='utf-8', newline='\n').write(s)
 if n == 0:
     print('::warning::[zero-common] quickstart controller entry 未匹配到，首页可能不生效')
@@ -121,9 +156,11 @@ for root, _, files in os.walk('package/luci-app-quickstart'):
         except Exception:
             continue
         old = t
-        t = re.sub(r'i18n\.translate\(\s*["\']quickstart_vue_lang["\']\s*\)', '"zh-cn"', t)
+        t = re.sub(r'i18n\.translate\(\s*["\']quickstart_vue_lang["\']\s*\)', '"%s"' % vue_lang, t)
         t = t.replace('"title": "QuickStart"', '"title": "快速启动"')
-        t = t.replace('_("NetworkGuide")', '"网络向导"').replace('_("NetworkPort")', '"网口配置"')
+        if net_guide:
+            t = t.replace('_("NetworkGuide")', '"网络向导"')
+        t = t.replace('_("NetworkPort")', '"网口配置"')
         if t != old:
             io.open(p, 'w', encoding='utf-8', newline='\n').write(t)
 PY
@@ -134,7 +171,7 @@ PY
   local launcher
   launcher="$(find package -type f \( -path '*/quickstart/home-launcher.json' \
     -o -path '*/etc/quickstart/home-launcher.json' \) 2>/dev/null | head -n1 || true)"
-  if [ -n "$launcher" ]; then
+  if [ -n "$launcher" ] && [ "$HOME_ISTORE_ENTRY" = "1" ] && [ "$ISTORE" = "1" ]; then
     python3 - "$launcher" <<'PY'
 import json, sys
 p = sys.argv[1]
@@ -163,14 +200,20 @@ PY
 cmd_uci_defaults() {
   log "写入默认主题/中文/quickstart uci-defaults"
   mkdir -p files/etc/uci-defaults
-  cat > files/etc/uci-defaults/zzz-zero-defaults <<'SH'
+  # 主题显示名：argon -> Argon（首字母大写），供 luci.themes.<Name> 使用
+  local theme_name
+  theme_name="$(printf '%s' "$THEME" | sed 's/^./\U&/')"
+  local lang_name="$LANG"
+  local lang_label='简体中文 (Simplified Chinese)'
+  [ "$LANG" = "auto" ] && lang_label='auto'
+  cat > files/etc/uci-defaults/zzz-zero-defaults <<SH
 #!/bin/sh
-# Glowrt 通用首启：argon 主题 + 简体中文 + quickstart 首页
+# ${BRAND} 通用首启：${THEME} 主题 + ${LANG} + ${HOMEPAGE} 首页
 uci -q batch <<-EOT
-	set luci.main.lang='zh_cn'
-	set luci.main.mediaurlbase='/luci-static/argon'
-	set luci.themes.Argon='/luci-static/argon'
-	set luci.languages.zh_cn='简体中文 (Simplified Chinese)'
+	set luci.main.lang='${lang_name}'
+	set luci.main.mediaurlbase='/luci-static/${THEME}'
+	set luci.themes.${theme_name}='/luci-static/${THEME}'
+	set luci.languages.${lang_name}='${lang_label}'
 	commit luci
 EOT
 [ -x /etc/init.d/taskd ] && {
@@ -196,12 +239,13 @@ cmd_prepare() {
   mkdir -p "$TOP/.zero-vendor"
 
   # kiddin9 提供 argon、quickstart、iStore、nginx；jerrykuku 提供 argon-config 兼容包
+  # 包清单与源地址全部来自 ui-profile.conf（缺省值 = 历史硬编码）
   KIDDEN9_PKGS="luci-theme-argon luci-app-store luci-lib-taskd luci-lib-xterm taskd luci-app-quickstart quickstart luci-nginx luci-i18n-store-zh-cn"
-  JERRY_PKGS="luci-app-argon-config"
+  JERRY_PKGS="$THEME_CONFIG"
 
-  vendor_from "https://github.com/kiddin9/op-packages.git" "main" \
+  vendor_from "$VENDOR_KIDDEN9_URL" "$VENDOR_KIDDEN9_BRANCH" \
     "$TOP/.zero-vendor/kiddin9-op-packages" $KIDDEN9_PKGS
-  vendor_from "https://github.com/jerrykuku/luci-app-argon-config.git" "master" \
+  vendor_from "$VENDOR_THEME_CONFIG_URL" "$VENDOR_THEME_CONFIG_BRANCH" \
     "$TOP/.zero-vendor/luci-app-argon-config" $JERRY_PKGS
 
   for p in luci-theme-argon quickstart luci-app-quickstart luci-nginx \
@@ -212,8 +256,8 @@ cmd_prepare() {
   # 自定义 Argon 登录背景图：argon 的 ucode 会扫描 background/ 下的
   # jpg/png/webp 随机选一张做登录页背景。把仓库内置背景图放进去。
   local bg_src="$COMMON_DIR/background"
-  local bg_dir="package/luci-theme-argon/htdocs/luci-static/argon/background"
-  if [ -d "$bg_src" ]; then
+  local bg_dir="package/luci-theme-${THEME}/htdocs/luci-static/${THEME}/background"
+  if [ -n "$LOGIN_BG" ] && [ -d "$bg_src" ]; then
     mkdir -p "$bg_dir"
     local f
     for f in "$bg_src"/*.png "$bg_src"/*.jpg "$bg_src"/*.jpeg \
@@ -240,10 +284,16 @@ cmd_prepare() {
   cmd_patch_quickstart
 
   # >=128M 机型注入 iStore / ttyd / nginx（按 DEVICE_PACKAGES，避免小闪存撑爆）
-  local mks
-  mks="$(find target/linux -type f -path '*/image/*.mk' 2>/dev/null | sort | tr '\n' ' ')"
-  [ -n "$mks" ] || die "没有找到 target/linux/*/image/*.mk"
-  python3 devices/common/inject-extra-128m.py $mks
+  # 包清单 / 容量门槛来自 ui-profile.conf；ISTORE=0 时完全跳过注入
+  if [ "$ISTORE" = "1" ]; then
+    local mks
+    mks="$(find target/linux -type f -path '*/image/*.mk' 2>/dev/null | sort | tr '\n' ' ')"
+    [ -n "$mks" ] || die "没有找到 target/linux/*/image/*.mk"
+    GLOWRT_128M_PACKAGES="$PKG_128M" GLOWRT_128M_MIN_MB="$ISTORE_MIN_FLASH_MB" \
+      python3 devices/common/inject-extra-128m.py $mks
+  else
+    log "ui-profile.conf: ISTORE=0，跳过 128M 软件包注入"
+  fi
 
   cmd_uci_defaults
   mkdir -p "$(dirname "$MARKER")"
@@ -274,6 +324,12 @@ cmd_config() {
   log "写入通用软件包配置到 $CFG"
   mkdir -p "$(dirname "$CFG")"
   touch "$CFG"
+  # 统一收口：profile 声明的包（去重由 grep 保证，不重复写）
+  local pkg
+  for pkg in $PKG_CORE $PKG_THEME $PKG_LANG $PKG_HOME $PKG_EXTRA; do
+    grep -qE "^CONFIG_PACKAGE_${pkg}=[ym]$" "$CFG" || echo "CONFIG_PACKAGE_${pkg}=y" >> "$CFG"
+  done
+  # 兼容旧机型：仍读取 packages-common.txt（含 '-' 排除项）
   if [ -f "$PACKAGES_COMMON" ]; then
     while IFS= read -r pkg || [ -n "$pkg" ]; do
       pkg="$(printf '%s' "$pkg" | tr -d '\r' | sed 's/[[:space:]]*$//')"
@@ -286,11 +342,17 @@ cmd_config() {
       grep -qE "^CONFIG_PACKAGE_${pkg}=[ym]$" "$CFG" || echo "CONFIG_PACKAGE_${pkg}=y" >> "$CFG"
     done < "$PACKAGES_COMMON"
   fi
-  grep -qE '^CONFIG_LUCI_LANG_zh_Hans=y$' "$CFG" || echo 'CONFIG_LUCI_LANG_zh_Hans=y' >> "$CFG"
-  # 统一 IPK/opkg：关闭 APK 并确保 opkg 包选中
-  sed -i 's/^CONFIG_USE_APK=y$/CONFIG_USE_APK=n/' "$CFG"
-  grep -qE '^CONFIG_USE_APK=n$' "$CFG" || echo 'CONFIG_USE_APK=n' >> "$CFG"
-  grep -qE '^CONFIG_PACKAGE_opkg=y$' "$CFG" || echo 'CONFIG_PACKAGE_opkg=y' >> "$CFG"
+  # 界面语言开关来自 profile
+  grep -qE "^${LUCI_LANG_KCONFIG}$" "$CFG" || echo "$LUCI_LANG_KCONFIG" >> "$CFG"
+  # 统一包格式：ipk（默认）关闭 APK 并确保 opkg；apk 模式则相反
+  if [ "$PKG_FORMAT" = "apk" ]; then
+    sed -i 's/^CONFIG_USE_APK=n$/CONFIG_USE_APK=y/' "$CFG"
+    grep -qE '^CONFIG_USE_APK=y$' "$CFG" || echo 'CONFIG_USE_APK=y' >> "$CFG"
+  else
+    sed -i 's/^CONFIG_USE_APK=y$/CONFIG_USE_APK=n/' "$CFG"
+    grep -qE '^CONFIG_USE_APK=n$' "$CFG" || echo 'CONFIG_USE_APK=n' >> "$CFG"
+    grep -qE '^CONFIG_PACKAGE_opkg=y$' "$CFG" || echo 'CONFIG_PACKAGE_opkg=y' >> "$CFG"
+  fi
   # 全量中文包候选，Kconfig 会只保留已选应用的语言包
   if [ -f tmp/.config-package.in ]; then
     awk '/^[[:space:]]*config PACKAGE_luci-i18n-.+-zh-cn$/{print "CONFIG_"$2"=y"}' \
@@ -311,21 +373,23 @@ force_on() {
 }
 
 cmd_force() {
-  log "defconfig 后强制写回核心包"
+  log "defconfig 后强制写回核心包（按 ui-profile.conf）"
   local p
-  for p in luci luci-base luci-compat luci-mod-admin-full \
-           rpcd uhttpd uhttpd-mod-ubus luci-theme-argon luci-app-argon-config \
-           luci-app-quickstart quickstart luci-lua-runtime; do
+  # 核心 Web + 主题 + 首页 + 语言 全部来自 profile 清单
+  for p in $PKG_CORE $PKG_THEME $PKG_HOME $PKG_LANG; do
     force_on "$p"
   done
-  for p in luci-i18n-base-zh-cn luci-i18n-argon-config-zh-cn luci-i18n-ttyd-zh-cn; do
-    force_on "$p"
-  done
-  # IPK：确保 opkg 在、APK 关
-  sed -i 's/^CONFIG_USE_APK=y$/CONFIG_USE_APK=n/' "$CFG"
-  grep -qE '^CONFIG_USE_APK=n$' "$CFG" || echo 'CONFIG_USE_APK=n' >> "$CFG"
-  force_on opkg
-  grep -qE '^CONFIG_LUCI_LANG_zh_Hans=y$' "$CFG" || echo 'CONFIG_LUCI_LANG_zh_Hans=y' >> "$CFG"
+  force_on "$THEME_CONFIG"
+  # 包格式：ipk 确保 opkg 在、APK 关；apk 模式反之
+  if [ "$PKG_FORMAT" = "apk" ]; then
+    sed -i 's/^CONFIG_USE_APK=n$/CONFIG_USE_APK=y/' "$CFG"
+    grep -qE '^CONFIG_USE_APK=y$' "$CFG" || echo 'CONFIG_USE_APK=y' >> "$CFG"
+  else
+    sed -i 's/^CONFIG_USE_APK=y$/CONFIG_USE_APK=n/' "$CFG"
+    grep -qE '^CONFIG_USE_APK=n$' "$CFG" || echo 'CONFIG_USE_APK=n' >> "$CFG"
+    force_on opkg
+  fi
+  grep -qE "^${LUCI_LANG_KCONFIG}$" "$CFG" || echo "$LUCI_LANG_KCONFIG" >> "$CFG"
   cmd_uci_defaults
 }
 
@@ -358,41 +422,47 @@ check_mtk798x_wifi() {
 }
 
 cmd_verify() {
-  log "校验配置与产物"
+  log "校验配置与产物（按 ui-profile.conf）"
   local missing=0 p
-  for p in luci luci-base luci-compat luci-mod-admin-full rpcd uhttpd uhttpd-mod-ubus \
-           luci-theme-argon luci-app-argon-config luci-app-quickstart quickstart luci-lua-runtime; do
+  for p in $PKG_CORE $PKG_THEME $PKG_HOME; do
     grep -qE "^CONFIG_PACKAGE_${p}=y$" "$CFG" || { echo "::error::[zero-common] ${p} 未进 .config"; missing=1; }
   done
-  grep -qE '^CONFIG_LUCI_LANG_zh_Hans=y$' "$CFG" || { echo "::error::[zero-common] 中文开关未生效"; missing=1; }
-  # IPK 强校验：APK 必须关、opkg 必须在
-  apk_off || { echo "::error::[zero-common] CONFIG_USE_APK 未关闭（仍在用 APK）"; missing=1; }
-  grep -qE '^CONFIG_PACKAGE_opkg=y$' "$CFG" || { echo "::error::[zero-common] opkg 未选中，不会有 ipk 包"; missing=1; }
+  grep -qE "^${LUCI_LANG_KCONFIG}$" "$CFG" || { echo "::error::[zero-common] 中文开关未生效"; missing=1; }
+  # IPK 强校验：APK 必须关、opkg 必须在（apk 模式反之）
+  if [ "$PKG_FORMAT" = "apk" ]; then
+    grep -qE '^CONFIG_USE_APK=y$' "$CFG" || { echo "::error::[zero-common] CONFIG_USE_APK 未开启"; missing=1; }
+  else
+    apk_off || { echo "::error::[zero-common] CONFIG_USE_APK 未关闭（仍在用 APK）"; missing=1; }
+    grep -qE '^CONFIG_PACKAGE_opkg=y$' "$CFG" || { echo "::error::[zero-common] opkg 未选中，不会有 ipk 包"; missing=1; }
+  fi
   [ -f files/etc/uci-defaults/zzz-zero-defaults ] || { echo "::error::[zero-common] zzz-zero-defaults 缺失"; missing=1; }
-  grep -q 'luci-static/argon' files/etc/uci-defaults/zzz-zero-defaults || { echo "::error::[zero-common] 默认主题不是 argon"; missing=1; }
-  grep -q 'luci.main.lang' files/etc/uci-defaults/zzz-zero-defaults || { echo "::error::[zero-common] 强制中文缺失"; missing=1; }
-  # Argon 自定义登录背景（若仓库提供了背景图，应已随 prepare 安装）
-  if [ -d "$COMMON_DIR/background" ] && ls "$COMMON_DIR/background"/*.png "$COMMON_DIR/background"/*.jpg >/dev/null 2>&1; then
-    [ -f "package/luci-theme-argon/htdocs/luci-static/argon/background/glowrt-login.png" ] \
-      || [ -f "package/luci-theme-argon/htdocs/luci-static/argon/background/glowrt-login.jpg" ] \
-      || { echo "::warning::[zero-common] 自定义登录背景未安装到 argon background 目录"; }
+  grep -q "luci-static/${THEME}" files/etc/uci-defaults/zzz-zero-defaults || { echo "::error::[zero-common] 默认主题不是 ${THEME}"; missing=1; }
+  grep -q 'luci.main.lang' files/etc/uci-defaults/zzz-zero-defaults || { echo "::error::[zero-common] 强制语言缺失"; missing=1; }
+  # 自定义登录背景（若仓库提供了背景图，应已随 prepare 安装）
+  if [ -n "$LOGIN_BG" ] && [ -d "$COMMON_DIR/background" ] \
+     && ls "$COMMON_DIR/background"/*.png "$COMMON_DIR/background"/*.jpg >/dev/null 2>&1; then
+    [ -f "package/luci-theme-${THEME}/htdocs/luci-static/${THEME}/background/${LOGIN_BG}" ] \
+      || { echo "::warning::[zero-common] 自定义登录背景 ${LOGIN_BG} 未安装到 ${THEME} background 目录"; }
   fi
   check_mtk798x_wifi
   if [ -n "$BIN" ] && [ -d "$BIN" ]; then
-    local mans
+    local mans mp
     mans="$(find "$BIN" -maxdepth 1 -type f -name '*.manifest' 2>/dev/null | head -8 | tr '\n' ' ')"
     if [ -n "$mans" ]; then
-      grep -qs '^luci-theme-argon ' $mans || { echo "::error::[zero-common] manifest 里没有 argon 主题"; missing=1; }
-      grep -qs '^luci-app-quickstart ' $mans || { echo "::error::[zero-common] manifest 里没有 quickstart"; missing=1; }
+      for mp in luci-theme-${THEME} luci-app-quickstart quickstart; do
+        grep -qs "^${mp} " $mans || { echo "::error::[zero-common] manifest 里没有 ${mp}"; missing=1; }
+      done
       grep -qs '^luci-compat ' $mans || echo "::warning::[zero-common] manifest 里未见 luci-compat（架构/依赖原因）"
-      grep -qs '^opkg ' $mans || { echo "::error::[zero-common] manifest 里没有 opkg（包格式不是 ipk）"; missing=1; }
-      if grep -qs '^apk-mbedtls ' $mans; then
-        echo "::error::[zero-common] manifest 里仍有 apk-mbedtls，包格式未切成 ipk"; missing=1
+      if [ "$PKG_FORMAT" = "ipk" ]; then
+        grep -qs '^opkg ' $mans || { echo "::error::[zero-common] manifest 里没有 opkg（包格式不是 ipk）"; missing=1; }
+        if grep -qs '^apk-mbedtls ' $mans; then
+          echo "::error::[zero-common] manifest 里仍有 apk-mbedtls，包格式未切成 ipk"; missing=1
+        fi
       fi
     fi
   fi
   [ "$missing" -eq 0 ] || die "校验失败"
-  log "校验通过：argon + LuCI + 中文 + quickstart + IPK 已落地"
+  log "校验通过：${THEME} + LuCI + ${LANG} + ${HOMEPAGE} + ${PKG_FORMAT^^} 已落地"
 }
 
 case "$CMD" in
