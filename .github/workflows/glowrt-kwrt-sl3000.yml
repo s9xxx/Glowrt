@@ -1,0 +1,42 @@
+name: 🛠️ Glowrt · 私有机型 SL3000 (MT7981) (sl3000)
+
+# 移植自 tvliving/Kwrt + tvliving/lede 的 devices-pack/sl3000。
+# 私有 DTS / 网口映射 / WiFi固件+EEPROM / 驱动（rtl837x-dsa）由
+# devices/common/vendor-pack.sh 注入；界面与 WiFi 校验统一走 glowrt-build.yml。
+# 产物：Glowrt-25.12-<设备>-YYYYMMDD；定时与缓存随主仓库配置。
+
+on:
+  schedule:
+    - cron: '0 0 * * 4'
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glowrt-vendor-sl3000
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build sl3000
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        target:
+          - vendor_sl3000_sl_3000
+          - vendor_sl3000_sl_3000-emmc
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: ${{ matrix.target }}
+      vendor_pack: sl3000
+      vendor_patch_level: none
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit

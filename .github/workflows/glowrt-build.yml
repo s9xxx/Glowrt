@@ -22,6 +22,16 @@ on:
         required: false
         default: Glowrt-25.12
         type: string
+      vendor_pack:
+        description: 私有设备包 slug（devices-pack/<slug>），留空表示普通机型
+        required: false
+        default: ''
+        type: string
+      vendor_patch_level:
+        description: 私有 kernel patch 注入级别 none|minimal|all
+        required: false
+        default: 'none'
+        type: string
   workflow_dispatch:
     inputs:
       target:
@@ -44,6 +54,8 @@ concurrency:
 env:
   TZ: Asia/Shanghai
   TARGET: ${{ inputs.target }}
+  VENDOR_PACK: ${{ inputs.vendor_pack || '' }}
+  VENDOR_PATCH_LEVEL: ${{ inputs.vendor_patch_level || 'none' }}
   TAG_PREFIX: ${{ inputs.tag_prefix || 'Glowrt-25.12' }}
   CCACHE_DIR: ${{ github.workspace }}/.ccache
   CCACHE_MAXSIZE: 8G
@@ -135,6 +147,12 @@ jobs:
             ! -name '*.revert.patch' ! -name '*.bin.patch' -print0 2>/dev/null \
             | sort -z | xargs -0 -r -n1 patch -d . --no-backup-if-mismatch -p1 -F 1 || true
 
+          # 私有设备包注入（Kwrt/lede devices-pack）：仅 vendor_* 配方需要
+          if [ -n "${VENDOR_PACK:-}" ]; then
+            bash devices/common/vendor-pack.sh inject . "$VENDOR_PACK" "${VENDOR_PATCH_LEVEL:-none}"
+            echo "[ok] 私有设备包 $VENDOR_PACK 已注入"
+          fi
+
       - name: 更新 feeds（带重试）
         run: |
           set -o pipefail
@@ -156,6 +174,10 @@ jobs:
           bash devices/common/zero-common.sh force .config
           echo "===== 目标机型 ====="
           grep -E '^CONFIG_TARGET_DEVICE_.*=y$' .config | head -40 || true
+          # 私有机型：从其 config.fragment 逐项校验 WiFi 包（保证网络里有无线）
+          if [ -n "${VENDOR_PACK:-}" ]; then
+            bash devices/common/vendor-pack.sh wifi-check . "$VENDOR_PACK" .config
+          fi
           bash devices/common/zero-common.sh verify .config
 
       - name: 下载并编译（ccache 加速）
@@ -269,3 +291,4 @@ jobs:
             sleep 10
           done
           [ "$ok" -eq 1 ] || { echo "::error::Release 上传失败"; exit 1; }
+

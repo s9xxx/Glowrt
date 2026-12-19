@@ -1,0 +1,43 @@
+name: 🛠️ Glowrt · 私有机型 超网关 S20 (MT7986) (s20)
+
+# 移植自 tvliving/Kwrt + tvliving/lede 的 devices-pack/s20。
+# 私有 DTS / 网口映射 / WiFi固件+EEPROM / 驱动（rtl837x-dsa）由
+# devices/common/vendor-pack.sh 注入；界面与 WiFi 校验统一走 glowrt-build.yml。
+# 产物：Glowrt-25.12-<设备>-YYYYMMDD；定时与缓存随主仓库配置。
+
+on:
+  schedule:
+    - cron: '0 2 * * 4'
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glowrt-vendor-s20
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build s20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        target:
+          - vendor_s20_s20l
+          - vendor_s20_s20m
+          - vendor_s20_s20p
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: ${{ matrix.target }}
+      vendor_pack: s20
+      vendor_patch_level: none
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
