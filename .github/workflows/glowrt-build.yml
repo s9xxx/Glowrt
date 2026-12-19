@@ -42,6 +42,11 @@ on:
         required: false
         default: ''
         type: string
+      cache_key:
+        description: ccache 缓存分组键（并行多机型时按机型隔离缓存）
+        required: false
+        default: ''
+        type: string
   workflow_dispatch:
     inputs:
       target:
@@ -63,12 +68,19 @@ on:
         required: false
         default: ''
         type: string
+      cache_key:
+        description: ccache 缓存分组键（可选）
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: glowrt-build-${{ inputs.target || github.run_id }}
+  # 同一 target 的不同 device 必须并行，因此把 device 放进 group；
+  # 同 target + 同 device 仍排队，避免同一机型重复构建互相覆盖产物。
+  group: glowrt-build-${{ inputs.target || github.run_id }}-${{ inputs.device || 'all' }}
   cancel-in-progress: false
 
 env:
@@ -79,6 +91,7 @@ env:
   TAG_PREFIX: ${{ inputs.tag_prefix || 'Glowrt-25.12' }}
   DEVICE: ${{ inputs.device || '' }}
   RELEASE_SUFFIX: ${{ inputs.release_suffix || '' }}
+  CACHE_KEY: ${{ inputs.cache_key || inputs.release_suffix || inputs.device || 'all' }}
   CCACHE_DIR: ${{ github.workspace }}/.ccache
   CCACHE_MAXSIZE: 8G
   CCACHE_COMPRESS: "true"
@@ -120,12 +133,13 @@ jobs:
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
 
-      - name: 恢复 ccache（9 个主题/软件中心包随全量编译复用缓存）
+      - name: 恢复 ccache（按机型隔离，9 个主题/软件中心包随全量编译复用缓存）
         uses: actions/cache@v4
         with:
           path: ${{ env.CCACHE_DIR }}
-          key: ccache-Glowrt-${{ env.TARGET }}-${{ github.run_id }}
+          key: ccache-Glowrt-${{ env.TARGET }}-${{ env.CACHE_KEY }}-${{ github.run_id }}
           restore-keys: |
+            ccache-Glowrt-${{ env.TARGET }}-${{ env.CACHE_KEY }}-
             ccache-Glowrt-${{ env.TARGET }}-
             ccache-Glowrt-
           save-always: true
@@ -258,7 +272,8 @@ jobs:
       - name: 上传产物
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ env.TARGET }}
+          # 并行多机型时 artifact 必须按机型隔离，否则同名上传会冲突
+          name: firmware-${{ env.TARGET }}-${{ env.DEVICE || 'all' }}
           path: out/
           retention-days: 14
           if-no-files-found: error
@@ -271,7 +286,7 @@ jobs:
       - name: 下载产物
         uses: actions/download-artifact@v4
         with:
-          name: firmware-${{ env.TARGET }}
+          name: firmware-${{ env.TARGET }}-${{ env.DEVICE || 'all' }}
           path: rel
       - name: 统一固件文件名（Glowrt-25.12-设备-日期）
         run: |

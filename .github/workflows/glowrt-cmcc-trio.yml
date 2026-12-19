@@ -1,0 +1,67 @@
+name: 🛠️ Glowrt · CMCC 三机型并行（RAX3000M 算力版 / XR30 / RAX3000M NAND）
+
+# 合并自三条独立入口，三机型在同一个 workflow 内并行构建：
+#   glowrt-rax3000m-suanli.yml   → cmcc_rax3000m-emmc  （RAX3000M 算力版 eMMC 64G）
+#   glowrt-cmcc-xr30.yml         → cmcc_xr30-nand      （CMCC XR30 NAND 普通版）
+#   glowrt-cmcc-rax3000m.yml     → cmcc_rax3000m-nand  （CMCC RAX3000M NAND 128M 普通版）
+#
+# 三个 job 各自复用 .github/workflows/glowrt-build.yml，自动继承：
+#   argon + 登录背景 / LuCI 中文 / quickstart 首页 / iStore(>=128M) / IPK /
+#   后台 10.1.0.1 root:root / MT798x WiFi 硬校验 /
+#   Release 标签 Glowrt-25.12-<device>-YYYYMMDD
+# ccache：通过 cache_key 按机型隔离缓存键（8G），避免并行任务争抢同一份缓存。
+
+on:
+  schedule:
+    # 北京时间周六 10:00，一次触发三个 job 并行构建（替代原 02:00/04:00/06:00 三次触发）
+    - cron: '0 2 * * 6'
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glowrt-cmcc-trio
+  cancel-in-progress: false
+
+jobs:
+  rax3000m_suanli:
+    name: RAX3000M 算力版（eMMC 64G）
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: mediatek_filogic_cmcc_mt7981
+      device: cmcc_rax3000m-emmc
+      release_suffix: cmcc-rax3000m-emmc
+      cache_key: cmcc-rax3000m-emmc
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
+
+  cmcc_xr30_nand:
+    name: CMCC XR30（NAND 普通版）
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: mediatek_filogic_cmcc_mt7981
+      device: cmcc_xr30-nand
+      release_suffix: cmcc-xr30-nand
+      cache_key: cmcc-xr30-nand
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
+
+  cmcc_rax3000m_nand:
+    name: CMCC RAX3000M（NAND 128M 普通版）
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: mediatek_filogic_cmcc_mt7981
+      device: cmcc_rax3000m-nand
+      release_suffix: cmcc-rax3000m-nand
+      cache_key: cmcc-rax3000m-nand
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
