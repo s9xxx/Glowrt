@@ -18,6 +18,32 @@
 # See also: scripts/mkits.sh, which generates the main FIT .its source.
 
 ROOTFS_FILE="$1"
+# 多机型构建时未选中的设备没有 per-device rootfs（root.squashfs+pkg= 为空），
+# 回退到通用 rootfs，避免 image 生成阶段 FATAL ERROR 中断整轮编译。
+if [ ! -f "${ROOTFS_FILE}" ]; then
+  # PER_DEVICE_ROOTFS 模式下没有通用 root.squashfs，只有各机型的 root.squashfs+pkg=<id>；
+  # 未选中的设备 ROOTFS_ID 为空，退而取任意一个已生成的 per-device rootfs。
+  for cand in "$(dirname "${ROOTFS_FILE}")"/root.squashfs+pkg=*; do
+    if [ -f "${cand}" ]; then
+      echo "warning: ${ROOTFS_FILE} 不存在，使用 ${cand}" >&2
+      ROOTFS_FILE="${cand}"
+      break
+    fi
+  done
+fi
+if [ ! -f "${ROOTFS_FILE}" ]; then
+  FALLBACK="$(dirname "${ROOTFS_FILE}")/root.squashfs"
+  if [ -f "${FALLBACK}" ]; then
+    echo "warning: ${ROOTFS_FILE} 不存在，使用 ${FALLBACK}" >&2
+    ROOTFS_FILE="${FALLBACK}"
+  fi
+fi
+# 若源码树里没有任何 rootfs（未选中的 profile 会走到这里），不输出节点；
+# 否则 size/hash 为空会让 mkimage 解析 ITS 时报 syntax error，中断整轮编译。
+if [ ! -f "${ROOTFS_FILE}" ]; then
+  echo "warning: 未找到 ${ROOTFS_FILE}，跳过 Netgear 顶层 rootfs 节点（该 profile 未参与本轮构建）" >&2
+  exit 0
+fi
 ROOTFS_SIZE=$(stat -c %s "${ROOTFS_FILE}")
 ROOTFS_SHA1=$(
     sha1sum "${ROOTFS_FILE}" | awk '{ print "<0x" substr($0, 1, 8) \
