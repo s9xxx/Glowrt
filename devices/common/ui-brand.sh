@@ -87,7 +87,7 @@ THEME="$(pick package/luci-theme-argon package/feeds/kiddin9/luci-theme-argon)" 
 STORE="$(pick package/luci-app-store package/feeds/kiddin9/luci-app-store)" || STORE=""
 
 python3 - "$THEME" "$STORE" "$ROOT" <<'PY'
-import io, os, sys
+import io, os, re, sys
 theme, store, root = sys.argv[1], sys.argv[2], sys.argv[3]
 
 def rw(p, fn):
@@ -106,10 +106,13 @@ def patch_sysauth(s):
 
 def patch_header(s):
     # 侧栏/顶栏品牌位加路由器图标（复用登录页 glowrt-router.svg）
+    # 尺寸放大到 32px，与 Glowrt 字号更协调。
     icon = ('<img src="/luci-static/argon/img/glowrt-router.svg" alt="Glowrt" '
-            'style="height:24px;width:24px;vertical-align:middle;margin-right:8px;">')
+            'style="height:32px;width:32px;vertical-align:middle;margin-right:8px;">')
     brand = '<a class="brand" href="#">' + icon + 'Glowrt</a>'
     brand_title = '<a class="brand" href="#" title="Glowrt">' + icon + 'Glowrt</a>'
+    # 先把已带图标但仍是旧尺寸（如 24px）的链接里的 img 统一替换，支持日后调大小
+    s = re.sub(r'<img src="/luci-static/argon/img/glowrt-router\.svg"[^>]*>', icon, s)
     # 上游原版（含 hostname）与已品牌化版本都覆盖，保证幂等
     s = s.replace('<a class="brand" href="#">{{ hostname }}</a>', brand)
     s = s.replace('<a class="brand" href="#">Glowrt</a>', brand)
