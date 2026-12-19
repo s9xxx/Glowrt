@@ -40,22 +40,27 @@
     <text x="633" y="166" fill="#7a8da1" font-size="12" text-anchor="middle">并行</text>
 
     <g>
-      <rect x="672" y="84" width="280" height="66" rx="12" fill="url(#job)"/>
-      <text x="812" y="111" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_rax3000m-emmc</text>
-      <text x="812" y="135" fill="#d9f0ef" font-size="13" text-anchor="middle">RAX3000M 算力版 · ccache 独立键</text>
+      <rect x="672" y="72" width="280" height="52" rx="12" fill="url(#job)"/>
+      <text x="812" y="99" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_rax3000m-emmc</text>
+      <text x="812" y="119" fill="#d9f0ef" font-size="13" text-anchor="middle">RAX3000M 算力版 · ccache 独立键</text>
 
-      <rect x="672" y="166" width="280" height="66" rx="12" fill="url(#job)"/>
-      <text x="812" y="193" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_xr30-nand</text>
-      <text x="812" y="217" fill="#d9f0ef" font-size="13" text-anchor="middle">CMCC XR30 · ccache 独立键</text>
+      <rect x="672" y="132" width="280" height="52" rx="12" fill="url(#job)"/>
+      <text x="812" y="159" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_xr30-emmc</text>
+      <text x="812" y="179" fill="#d9f0ef" font-size="13" text-anchor="middle">XR30 算力版 · ccache 独立键</text>
 
-      <rect x="672" y="248" width="280" height="66" rx="12" fill="url(#job)"/>
-      <text x="812" y="275" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_rax3000m-nand</text>
-      <text x="812" y="299" fill="#d9f0ef" font-size="13" text-anchor="middle">CMCC RAX3000M · ccache 独立键</text>
+      <rect x="672" y="192" width="280" height="52" rx="12" fill="url(#job)"/>
+      <text x="812" y="219" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_xr30-nand</text>
+      <text x="812" y="239" fill="#d9f0ef" font-size="13" text-anchor="middle">XR30 NAND 普通版 · ccache 独立键</text>
+
+      <rect x="672" y="252" width="280" height="52" rx="12" fill="url(#job)"/>
+      <text x="812" y="279" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">cmcc_rax3000m-nand</text>
+      <text x="812" y="299" fill="#d9f0ef" font-size="13" text-anchor="middle">RAX3000M NAND 普通版 · ccache 独立键</text>
     </g>
 
-    <line x1="952" y1="117" x2="1016" y2="182" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="952" y1="199" x2="1016" y2="199" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="952" y1="281" x2="1016" y2="216" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="952" y1="98" x2="1016" y2="170" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="952" y1="158" x2="1016" y2="186" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="952" y1="218" x2="1016" y2="202" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="952" y1="278" x2="1016" y2="218" stroke="#6f8aa5" stroke-width="2" marker-end="url(#arrow)"/>
 
     <g>
       <rect x="1022" y="118" width="256" height="162" rx="14" fill="#ffffff" stroke="#d9e3ed"/>

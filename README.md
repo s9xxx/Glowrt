@@ -28,7 +28,7 @@
 
 ![Glowrt 构建与发布流程](docs/images/glowrt-build-pipeline.svg)
 
-三个 CMCC 机型（RAX3000M 算力版、XR30 NAND、RAX3000M NAND）已合并到 `glowrt-cmcc-trio.yml`，由一次触发拉起三个并行 job，各自使用独立 ccache 缓存键与 artifact 名称。
+四个 CMCC 机型（RAX3000M 算力版、XR30 算力版、XR30 NAND、RAX3000M NAND）已合并到 `glowrt-cmcc-trio.yml`，由一次触发拉起四个并行 job，各自使用独立 ccache 缓存键与 artifact 名称。
 
 ## 📂 仓库结构
 
