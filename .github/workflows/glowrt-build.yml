@@ -230,8 +230,10 @@ jobs:
           bash devices/common/zero-common.sh force .config
           # 单机型独立入口：只保留指定 target device，其余显式置为 not set
           if [ -n "${DEVICE:-}" ]; then
-            sym="CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_${DEVICE}=y"
-            grep -qx "$sym" .config || { echo "::error::单机型 $sym 未在 .config 中，检查配方是否匹配"; exit 1; }
+            # device 符号前缀随平台变化（mediatek_filogic / mediatek_mt7623 / ipq806x_generic / armsr_armv8 ...），
+            # 必须从 .config 动态解析该机型对应的完整符号，不能硬编码 mediatek_filogic。
+            sym=$(grep -E '^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_' .config | grep -F -m1 "_DEVICE_${DEVICE}=y" || true)
+            [ -n "$sym" ] || { echo "::error::单机型 DEVICE_${DEVICE}=y 未在 .config 中，检查配方是否匹配"; exit 1; }
             awk -v keep="$sym" '
               /^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_[^=]+=y$/ {
                 if ($0 == keep) { print; next }
@@ -262,7 +264,11 @@ jobs:
           find dl -size -1024c -exec rm -f {} \; 2>/dev/null || true
           set -o pipefail
           ccache -z 2>/dev/null || true
-          if make -j"$(nproc)" 2>&1 | tee build.log; then
+          # 内核新增 Kconfig 符号（如 CRYPTO_XTS_AES_SYNC / ROCKCHIP_DW_MIPI_DSI2）在 CI 非交互
+          # syncconfig 下遇到 (NEW) 提示时无 stdin 输入导致失败（rockchip/x86 run 实测）。
+          # 用 process substitution 喂无限空行让新符号取内核默认值；process substitution 退出码
+          # 不进入 pipeline，故不影响 pipefail 对 make 失败的正确判定。
+          if make -j"$(nproc)" < <(yes '') 2>&1 | tee build.log; then
             echo "[ok] 编译成功"
           else
             fail=$(grep -oE 'ERROR: (package|target)/[^ ]+ failed to build' build.log | head -1 | awk '{print $2}' || true)
