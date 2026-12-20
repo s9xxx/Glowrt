@@ -38,7 +38,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: mediatek_filogic_all
-      release_tag: mediatek_filogic_all
       target: ${{ matrix.target }}
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
