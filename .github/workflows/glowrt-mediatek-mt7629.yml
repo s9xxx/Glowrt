@@ -25,14 +25,13 @@ jobs:
       max-parallel: 4
       matrix:
         include:
+          # netgear_ex6250-v2 已移除：16MB flash 装不下完整 Glowrt 固件(23.5MB>13.4MB)
           - device: mediatek_mt7629-rfb
             suffix: mediatek_mt7629-rfb
           - device: iptime_a6004mx
             suffix: iptime_a6004mx
           - device: linksys_ea7500-v3
             suffix: linksys_ea7500-v3
-          - device: netgear_ex6250-v2
-            suffix: netgear_ex6250-v2
           - device: tplink_eap225-v5
             suffix: tplink_eap225-v5
     uses: ./.github/workflows/glowrt-build.yml
