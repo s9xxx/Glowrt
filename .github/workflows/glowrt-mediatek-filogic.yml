@@ -1,1 +1,45 @@
-bmFtZTog8J+boO+4jyBHbG93cnQgwrcgTVQ3OTh4IC8gRmlsb2dpYw0KDQojIOW5s+WPsO+8mm1lZGlhdGVrLWZpbG9naWPvvIjljZXlubPlj7Dni6znq4sgd29ya2Zsb3fvvIkNCiMg5aSa5py65Z6L5oyJIG1hdHJpeCDlubbooYzmnoTlu7rvvJvnvJbor5Hnu5/kuIDotbAgZ2xvd3J0LWJ1aWxkLnltbO+8jA0KIyDlhoXlkKvlhajlsYAgY2NhY2hlIDhHICsgZGV2aWNlcy9jb21tb24vdWkuc2gg6YCa55So55WM6Z2i6YWN572u77yIYXJnb24v5Lit5paHL3F1aWNrc3RhcnQvaVN0b3Jl77yJ44CCDQojIOWumuaXtuS7u+WKoe+8muavj+WRqOWbm++8jOWQhCB3b3JrZmxvdyDkvp3mrKHlu7blkI4gMiDlsI/ml7bvvIzpgb/lhY3lubblj5HmiqLljaAgcnVubmVy44CCDQpvbjoNCiAgc2NoZWR1bGU6DQogICAgLSBjcm9uOiAnMCAxNCAqICogNCcgICAjIOWMl+S6rOaXtumXtCA9IFVUQys4DQogIHdvcmtmbG93X2Rpc3BhdGNoOg0KICAgIGlucHV0czoNCiAgICAgIG1ha2VfcmVsZWFzZToNCiAgICAgICAgZGVzY3JpcHRpb246IOe8luivkeWujOaIkOWQjuWPkeW4gyBSZWxlYXNlDQogICAgICAgIHR5cGU6IGJvb2xlYW4NCiAgICAgICAgZGVmYXVsdDogdHJ1ZQ0KDQpwZXJtaXNzaW9uczoNCiAgY29udGVudHM6IHdyaXRlDQoNCmpvYnM6DQogIGJ1aWxkOg0KICAgIHN0cmF0ZWd5Og0KICAgICAgZmFpbC1mYXN0OiBmYWxzZQ0KICAgICAgbWF4LXBhcmFsbGVsOiA0DQogICAgICBtYXRyaXg6DQogICAgICAgIHRhcmdldDoNCiAgICAgICAgICAtIG1lZGlhdGVrX2ZpbG9naWNfY21jY19tdDc5ODENCiAgICAgICAgICAtIG1lZGlhdGVrX2ZpbG9naWNfaHkzMDAwDQogICAgICAgICAgLSBtZWRpYXRla19maWxvZ2ljX3RyMzAwMF81MTINCiAgICAgICAgICAtIG1lZGlhdGVrX2ZpbG9naWNfcmF4MzAwMG1fMjU2bQ0KICAgICAgICAgIC0gbWVkaWF0ZWtfZmlsb2dpY19tdDc5ODENCiAgICAgICAgICAtIG1lZGlhdGVrX2ZpbG9naWNfbXQ3OTg2DQogICAgICAgICAgLSBtZWRpYXRla19maWxvZ2ljX210Nzk4eF9vdGhlcg0KICAgICAgICAgIC0gbWVkaWF0ZWtfZmlsb2dpY19pa3VhaQ0KICAgICAgICAgIC0gbWVkaWF0ZWtfZmlsb2dpY19idF9yMzIwDQogICAgICAgICAgLSBtZWRpYXRla19maWxvZ2ljX2xlZGVfZ2FwDQogICAgICAgICAgLSBtZWRpYXRla19maWxvZ2ljDQogICAgdXNlczogLi8uZ2l0aHViL3dvcmtmbG93cy9nbG93cnQtYnVpbGQueW1sDQogICAgd2l0aDoNCiAgICAgIHJlbGVhc2VfdGFnOiBtZWRpYXRla19maWxvZ2ljX2FsbA0KICAgICAgdGFyZ2V0OiAke3sgbWF0cml4LnRhcmdldCB9fQ0KICAgICAgbWFrZV9yZWxlYXNlOiAke3sgaW5wdXRzLm1ha2VfcmVsZWFzZSAhPSBmYWxzZSB9fQ0KICAgICAgdGFnX3ByZWZpeDogR2xvd3J0LTI1LjEyDQogICAgc2VjcmV0czogaW5oZXJpdA0K
+name: 🛠️ Glowrt · MT798x / Filogic
+
+# 平台：mediatek-filogic（单平台独立 workflow）
+# 多机型按 matrix 并行构建；编译统一走 glowrt-build.yml，
+# 内含全局 ccache 8G + devices/common/ui.sh 通用界面配置（argon/中文/quickstart/iStore）。
+# 定时任务：每周四，各 workflow 依次延后 2 小时，避免并发抢占 runner。
+on:
+  schedule:
+    - cron: '0 14 * * 4'   # 北京时间 = UTC+8
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        target:
+          - mediatek_filogic_cmcc_mt7981
+          - mediatek_filogic_hy3000
+          - mediatek_filogic_tr3000_512
+          - mediatek_filogic_rax3000m_256m
+          - mediatek_filogic_mt7981
+          - mediatek_filogic_mt7986
+          - mediatek_filogic_mt798x_other
+          - mediatek_filogic_ikuai
+          - mediatek_filogic_bt_r320
+          - mediatek_filogic_lede_gap
+          - mediatek_filogic
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      release_tag: mediatek_filogic_all
+      release_tag: mediatek_filogic_all
+      target: ${{ matrix.target }}
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
