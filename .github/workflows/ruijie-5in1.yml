@@ -32,7 +32,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: ruijie_5in1
-      release_tag: ruijie_5in1
       target: ${{ matrix.target }}
       vendor_pack: ${{ matrix.pack }}
       vendor_patch_level: none
