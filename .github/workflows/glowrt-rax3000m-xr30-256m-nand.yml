@@ -26,15 +26,26 @@ concurrency:
 
 jobs:
   build:
+    name: 编译 ${{ matrix.suffix }}
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        target:
-          - mediatek_filogic_xr30_256m
+        include:
+          - device: cmcc_rax3000m-nand
+            suffix: xr30-256m-cmcc-rax3000m-nand
+          - device: cmcc_rax3000m-emmc
+            suffix: xr30-256m-cmcc-rax3000m-emmc
+          - device: cmcc_xr30-nand
+            suffix: xr30-256m-cmcc-xr30-nand
+          - device: cmcc_xr30-emmc
+            suffix: xr30-256m-cmcc-xr30-emmc
     uses: ./.github/workflows/glowrt-build.yml
     with:
-      target: ${{ matrix.target }}
+      target: mediatek_filogic_xr30_256m
+      device: ${{ matrix.device }}
+      cache_key: ${{ matrix.device }}
+      release_suffix: ${{ matrix.suffix }}
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
     secrets: inherit
