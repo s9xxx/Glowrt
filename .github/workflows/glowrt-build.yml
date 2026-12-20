@@ -268,6 +268,30 @@ jobs:
             echo "[ok] 仅保留机型: $sym"
           fi
           echo "===== 目标机型 ====="
+          # 机型组并行：ALL_PROFILES 配方在上方 defconfig 后把全部机型展开为 =y。
+          # 这里按组索引轮询分配机型，关闭 ALL_PROFILES 后只保留本组机型，再 defconfig。
+          # 伪机型（*-migration / *-common / *_base 模板）defconfig 后通常为 =n，天然不会进入列表。
+          if [ -n "${DEVICE_GROUP:-}" ]; then
+            mapfile -t _all < <(grep -E '^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_[^=]+=y$' .config | sort)
+            [ "${#_all[@]}" -gt 0 ] || { echo "::error::机型组展开后无任何 =y 机型，检查配方/ALL_PROFILES"; exit 1; }
+            _total=${DEVICE_GROUP_TOTAL:-1}; _gi=${DEVICE_GROUP:-0}
+            _keeps=""
+            for ((i=_gi; i<${#_all[@]}; i+=_total)); do
+              _keeps="$_keeps ${_all[$i]}"
+            done
+            [ -n "$_keeps" ] || { echo "::error::机型组 $_gi/$_total 无匹配机型"; exit 1; }
+            sed -i 's/^CONFIG_TARGET_ALL_PROFILES=y$/# CONFIG_TARGET_ALL_PROFILES is not set/' .config
+            awk -v keeps="$_keeps" 'BEGIN { n=split(keeps,a," "); for(i=1;i<=n;i++) keep[a[i]]=1 }
+              /^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_[^=]+=y$/ {
+                if ($0 in keep) { print; next }
+                print "# " substr($0, 1, index($0, "=") - 1) " is not set"; next
+              }
+              { print }
+            ' .config > .config.group && mv .config.group .config
+            make defconfig
+            bash devices/common/zero-common.sh force .config
+            echo "[ok] 机型组 $_gi/$_total 共 $(echo $_keeps | wc -w) 台: $_keeps"
+          fi
           grep -E '^CONFIG_TARGET_DEVICE_.*=y$' .config | head -40 || true
           # 私有机型：从其 config.fragment 逐项校验 WiFi 包（保证网络里有无线）
           if [ -n "${VENDOR_PACK:-}" ]; then
