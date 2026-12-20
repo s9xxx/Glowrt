@@ -1,1 +1,44 @@
-bmFtZTog8J+boO+4jyBHbG93cnQgwrcgTWVkaWFUZWsgTVQ3NjIzDQoNCiMg5bmz5Y+w77yabWVkaWF0ZWstbXQ3NjIz77yI5Y2V5bmz5Y+w54us56uLIHdvcmtmbG9377yJDQojIOWkmuacuuWei+aMiSBtYXRyaXgg5bm26KGM5p6E5bu677yb57yW6K+R57uf5LiA6LWwIGdsb3dydC1idWlsZC55bWzvvIwNCiMg5YaF5ZCr5YWo5bGAIGNjYWNoZSA4RyArIGRldmljZXMvY29tbW9uL3VpLnNoIOmAmueUqOeVjOmdoumFjee9ru+8iGFyZ29uL+S4reaWhy9xdWlja3N0YXJ0L2lTdG9yZe+8ieOAgg0KIyDlrprml7bku7vliqHvvJrmr4/lkajlm5vvvIzlkIQgd29ya2Zsb3cg5L6d5qyh5bu25ZCOIDIg5bCP5pe277yM6YG/5YWN5bm25Y+R5oqi5Y2gIHJ1bm5lcuOAgg0Kb246DQogIHNjaGVkdWxlOg0KICAgIC0gY3JvbjogJzAgMTggKiAqIDQnICAgIyDljJfkuqzml7bpl7QgPSBVVEMrOA0KICB3b3JrZmxvd19kaXNwYXRjaDoNCiAgICBpbnB1dHM6DQogICAgICBtYWtlX3JlbGVhc2U6DQogICAgICAgIGRlc2NyaXB0aW9uOiDnvJbor5HlrozmiJDlkI7lj5HluIMgUmVsZWFzZQ0KICAgICAgICB0eXBlOiBib29sZWFuDQogICAgICAgIGRlZmF1bHQ6IHRydWUNCg0KcGVybWlzc2lvbnM6DQogIGNvbnRlbnRzOiB3cml0ZQ0KDQpqb2JzOg0KICBidWlsZDoNCiAgICBuYW1lOiDnvJbor5EgJHt7IG1hdHJpeC5zdWZmaXggfX0NCiAgICBzdHJhdGVneToNCiAgICAgIGZhaWwtZmFzdDogZmFsc2UNCiAgICAgIG1heC1wYXJhbGxlbDogNA0KICAgICAgbWF0cml4Og0KICAgICAgICBpbmNsdWRlOg0KICAgICAgICAgIC0gZGV2aWNlOiBiYW5hbmFwaV9icGktcjINCiAgICAgICAgICAgIHN1ZmZpeDogYmFuYW5hcGlfYnBpLXIyDQogICAgICAgICAgLSBkZXZpY2U6IHVuaWVsZWNfdTc2MjMtMDINCiAgICAgICAgICAgIHN1ZmZpeDogdW5pZWxlY191NzYyMy0wMg0KICAgICAgICAgIC0gZGV2aWNlOiB1bmllbGVjX3U3NjIzLTAyLWVtbWMtNTEybS1sZWdhY3kNCiAgICAgICAgICAgIHN1ZmZpeDogdW5pZWxlY191NzYyMy0wMi1lbW1jLTUxMm0tbGVnYWN5DQogICAgdXNlczogLi8uZ2l0aHViL3dvcmtmbG93cy9nbG93cnQtYnVpbGQueW1sDQogICAgd2l0aDoNCiAgICAgIHJlbGVhc2VfdGFnOiBtZWRpYXRla19tdDc2MjMNCiAgICAgIHRhcmdldDogbWVkaWF0ZWtfbXQ3NjIzDQogICAgICBkZXZpY2U6ICR7eyBtYXRyaXguZGV2aWNlIH19DQogICAgICBjYWNoZV9rZXk6ICR7eyBtYXRyaXguZGV2aWNlIH19DQogICAgICByZWxlYXNlX3N1ZmZpeDogJHt7IG1hdHJpeC5zdWZmaXggfX0NCiAgICAgIG1ha2VfcmVsZWFzZTogJHt7IGlucHV0cy5tYWtlX3JlbGVhc2UgIT0gZmFsc2UgfX0NCiAgICAgIHRhZ19wcmVmaXg6IEdsb3dydC0yNS4xMg0KICAgIHNlY3JldHM6IGluaGVyaXQNCg==
+name: 🛠️ Glowrt · MediaTek MT7623
+
+# 平台：mediatek-mt7623（单平台独立 workflow）
+# 多机型按 matrix 并行构建；编译统一走 glowrt-build.yml，
+# 内含全局 ccache 8G + devices/common/ui.sh 通用界面配置（argon/中文/quickstart/iStore）。
+# 定时任务：每周四，各 workflow 依次延后 2 小时，避免并发抢占 runner。
+on:
+  schedule:
+    - cron: '0 18 * * 4'   # 北京时间 = UTC+8
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: 编译 ${{ matrix.suffix }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - device: bananapi_bpi-r2
+            suffix: bananapi_bpi-r2
+          - device: unielec_u7623-02
+            suffix: unielec_u7623-02
+          - device: unielec_u7623-02-emmc-512m-legacy
+            suffix: unielec_u7623-02-emmc-512m-legacy
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      release_tag: mediatek_mt7623
+      release_tag: mediatek_mt7623
+      target: mediatek_mt7623
+      device: ${{ matrix.device }}
+      cache_key: ${{ matrix.device }}
+      release_suffix: ${{ matrix.suffix }}
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
