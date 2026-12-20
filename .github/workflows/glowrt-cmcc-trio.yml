@@ -37,7 +37,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: cmcc_mt7981_trio
-      release_tag: cmcc_mt7981_trio
       target: mediatek_filogic_cmcc_mt7981
       device: cmcc_rax3000m-emmc
       release_suffix: cmcc-rax3000m-emmc
@@ -50,7 +49,6 @@ jobs:
     name: CMCC XR30（NAND 普通版）
     uses: ./.github/workflows/glowrt-build.yml
     with:
-      release_tag: cmcc_mt7981_trio
       release_tag: cmcc_mt7981_trio
       target: mediatek_filogic_cmcc_mt7981
       device: cmcc_xr30-nand
@@ -65,7 +63,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: cmcc_mt7981_trio
-      release_tag: cmcc_mt7981_trio
       target: mediatek_filogic_cmcc_mt7981
       device: cmcc_rax3000m-nand
       release_suffix: cmcc-rax3000m-nand
@@ -78,7 +75,6 @@ jobs:
     name: CMCC XR30 算力版（eMMC 64G）
     uses: ./.github/workflows/glowrt-build.yml
     with:
-      release_tag: cmcc_mt7981_trio
       release_tag: cmcc_mt7981_trio
       target: mediatek_filogic_cmcc_mt7981
       device: cmcc_xr30-emmc
