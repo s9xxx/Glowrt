@@ -1,0 +1,76 @@
+--- a/drivers/net/ethernet/airoha/airoha_ppe.c
++++ b/drivers/net/ethernet/airoha/airoha_ppe.c
+@@ -4,6 +4,7 @@
+  * Author: Lorenzo Bianconi <lorenzo@kernel.org>
+  */
+ 
++#include <linux/if_bridge.h>
+ #include <linux/airoha-eth.h>
+ #include <linux/ip.h>
+ #include <linux/ipv6.h>
+@@ -428,6 +429,7 @@
+ 	u32 pon_tag = 0;
+ 	int wlan_etype = -EINVAL, dsa_port = airoha_get_dsa_port(&netdev);
+ 	struct airoha_foe_mac_info_common *l2;
++	struct net_device *br_port = NULL;
+ 	u8 smac_id = 0xf;
+ 
+ 	memset(hwe, 0, sizeof(*hwe));
+@@ -442,6 +444,21 @@
+ 	      AIROHA_FOE_IB1_BIND_TTL;
+ 	hwe->ib1 = val;
+ 
++	/* br-lan 不是真实 GDM 端口，netdev_priv() 会判成非法端口，下行 WAN->LAN
++	 * 流量因此进不了 PPE。按目的 MAC 查桥 FDB 还原真实出端口；该查询不要求
++	 * RTNL，可在数据面安全调用，返回的 netdev 带引用，函数内用完即 dev_put()。
++	 */
++	if (netdev && netif_is_bridge_master(netdev)) {
++		u16 vid = data->vlan.num ? data->vlan.hdr[0].id : 0;
++
++		br_port = br_fdb_find_port_rcu(netdev, data->eth.h_dest, vid);
++		if (!br_port)
++			return -ENOENT;
++		netdev = br_port;
++		/* DSA 用户口（外置交换芯片）仍要换回 conduit 并取端口号 */
++		dsa_port = airoha_get_dsa_port(&netdev);
++	}
++
+ 	val = FIELD_PREP(AIROHA_FOE_IB2_PORT_AG, 0x1f);
+ 	if (netdev) {
+ 		struct airoha_wdma_info info = {};
+@@ -462,8 +479,11 @@
+ 			int err;
+ 			u8 pse_port, channel, priority;
+ 
+-			if (!airoha_is_valid_gdm_dev(eth, dev))
++			if (!airoha_is_valid_gdm_dev(eth, dev)) {
++				if (br_port)
++					dev_put(br_port);
+ 				return -EINVAL;
++			}
+ 			*egress_dev = dev;
+ 
+ 			port = dev->port;
+@@ -482,8 +502,11 @@
+ 			if (test_bit(AIROHA_DEV_F_PON, &dev->flags)) {
+ 				err = airoha_ppe_pon_select_flow(dev, data,
+ 								 &pon_tag);
+-				if (err)
++				if (err) {
++					if (br_port)
++						dev_put(br_port);
+ 					return err;
++				}
+ 				channel = FIELD_GET(AIROHA_PON_QDMA_TCONT_MASK,
+ 						    pon_tag);
+ 			} else {
+@@ -583,6 +606,9 @@
+ 		l2->etype = ETH_P_PPP_SES;
+ 	}
+ 
++	if (br_port)
++		dev_put(br_port);
++
+ 	return 0;
+ }
+ 

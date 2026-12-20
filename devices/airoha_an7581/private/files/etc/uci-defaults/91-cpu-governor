@@ -1,0 +1,6 @@
+#!/bin/sh
+# CPU governor 默认 performance：转发场景免空闲降频抖动（LuCI cpufreq 页可改回）
+for gov in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do
+  [ -f "$gov" ] && [ -w "$gov" ] && echo performance > "$gov" 2>/dev/null
+done
+exit 0

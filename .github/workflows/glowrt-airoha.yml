@@ -30,4 +30,5 @@ jobs:
       target: ${{ matrix.target }}
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
+      airoha_tune: true
     secrets: inherit

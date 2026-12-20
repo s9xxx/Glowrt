@@ -32,6 +32,11 @@ on:
         required: false
         default: 'none'
         type: string
+      airoha_tune:
+        description: 是否注入 Airoha AN758x 私有性能调优（仅 airoha 机型开启，其他机型保持 false）
+        required: false
+        default: false
+        type: boolean
       device:
         description: 单机型符号（可选，只编译该机型；留空=编译配方全部机型）
         required: false
@@ -88,6 +93,7 @@ env:
   TARGET: ${{ inputs.target }}
   VENDOR_PACK: ${{ inputs.vendor_pack || '' }}
   VENDOR_PATCH_LEVEL: ${{ inputs.vendor_patch_level || 'none' }}
+  AIROHA_TUNE: ${{ inputs.airoha_tune == true }}
   TAG_PREFIX: ${{ inputs.tag_prefix || 'Glowrt-25.12' }}
   DEVICE: ${{ inputs.device || '' }}
   RELEASE_SUFFIX: ${{ inputs.release_suffix || '' }}
@@ -176,6 +182,11 @@ jobs:
           if [ -f "devices/$TARGET/diy.sh" ]; then
             bash "devices/$TARGET/diy.sh"
           fi
+          # Airoha AN758x 私有性能调优（补丁段）：仅 airoha_tune=true 的机型调用，
+          # 独立目录 devices/<target>/private/，带 fork 兼容探测与幂等，不影响其他 target。
+          if [ "${AIROHA_TUNE:-false}" = "true" ] && [ -f "devices/$TARGET/private/tune.sh" ]; then
+            bash "devices/$TARGET/private/tune.sh" patches . || echo "::warning::airoha-tune 补丁注入异常，继续（调优非必需）"
+          fi
           mkdir -p "devices/$TARGET/patches"
           find "devices/$TARGET/patches" -maxdepth 1 -type f -name '*.revert.patch' -print0 2>/dev/null \
             | sort -z | xargs -0 -r -n1 patch -d . -R --no-backup-if-mismatch -p1 -F 1 || true
@@ -205,6 +216,15 @@ jobs:
           echo >> .config
           bash devices/common/zero-common.sh prepare
           bash devices/common/zero-common.sh config .config
+          # Airoha 私有调优：zero-common config 之后铺 files overlay（避免被通用配置覆盖），
+          # 并并入性能软件包 fragment（单机型过滤只处理 TARGET_DEVICE 符号，不影响这些包）。
+          if [ "${AIROHA_TUNE:-false}" = "true" ] && [ -f "devices/$TARGET/private/tune.sh" ]; then
+            bash "devices/$TARGET/private/tune.sh" files . || echo "::warning::airoha-tune files 异常"
+            if [ -f "devices/$TARGET/private/packages.fragment" ]; then
+              cat "devices/$TARGET/private/packages.fragment" >> .config
+              echo "[ok] 已并入 Airoha 性能软件包 fragment"
+            fi
+          fi
           rm -f tmp/.packageinfo tmp/.config-package.in
           make defconfig
           bash devices/common/zero-common.sh force .config
@@ -230,6 +250,9 @@ jobs:
             bash devices/common/vendor-pack.sh wifi-check . "$VENDOR_PACK" .config
           fi
           bash devices/common/zero-common.sh verify .config
+          if [ "${AIROHA_TUNE:-false}" = "true" ] && [ -f "devices/$TARGET/private/tune.sh" ]; then
+            bash "devices/$TARGET/private/tune.sh" verify .
+          fi
 
       - name: 下载并编译（ccache 加速）
         run: |

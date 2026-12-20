@@ -1,0 +1,13 @@
+--- a/drivers/net/ethernet/airoha/airoha_ppe.c	2026-11-30 02:09:19.937054000 +0800
++++ b/drivers/net/ethernet/airoha/airoha_ppe.c	2026-11-30 02:09:28.092078000 +0800
+@@ -148,8 +148,8 @@
+ 		airoha_fe_rmw(eth, REG_PPE_BIND_RATE(i),
+ 			      PPE_BIND_RATE_L2B_BIND_MASK |
+ 			      PPE_BIND_RATE_BIND_MASK,
+-			      FIELD_PREP(PPE_BIND_RATE_L2B_BIND_MASK, 0x1e) |
+-			      FIELD_PREP(PPE_BIND_RATE_BIND_MASK, 0x1e));
++			      FIELD_PREP(PPE_BIND_RATE_L2B_BIND_MASK, 0x2) |
++			      FIELD_PREP(PPE_BIND_RATE_BIND_MASK, 0x2));
+ 
+ 		airoha_fe_wr(eth, REG_PPE_HASH_SEED(i), PPE_HASH_SEED);
+ 		airoha_fe_clear(eth, REG_PPE_PPE_FLOW_CFG(i),

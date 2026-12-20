@@ -1,0 +1,10 @@
+#!/bin/sh /etc/rc.common
+# 开机兜底：PPE 节点晚起时再写一次 bind_rate，并 reload 99-offload sysctl
+START=95
+start() {
+	[ -e /sys/kernel/debug ] || mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null
+	if [ -e /sys/kernel/debug/ppe/bind_rate ]; then
+		echo "2 2" > /sys/kernel/debug/ppe/bind_rate
+	fi
+	sysctl -p /etc/sysctl.d/99-offload.conf >/dev/null 2>&1
+}
