@@ -1,1 +1,41 @@
-bmFtZTog8J+boO+4jyBHbG93cnQgwrcg6ZSQ5o23IDQg5py65Z6L77yINWluMSDlr7nnhaflhaXlj6PvvIzmiYvliqjvvIkNCg0KIyB0dmxpdmluZy9sZWRlIOeahCBydWlqaWUtNWluMS55bWwg5a+55bqUIDQg5Liq56eB5pyJ5py65Z6L77yaDQojIFJHLVg2MCBOZXcgLyBSRy1YMzBFIFBybyAvIFJHLVgzMEUgLyBSRy1CRTcyIFByb+OAgg0KIyBzOSDlt7LmjInnlKjmiLfopoHmsYLmi4bmiJAgNCDkuKrni6znq4sgeW1sIOW5tuihjOaehOW7uuW5tuWQhOiHquW4puWumuaXtu+8m+acrOWFpeWPo+S7heeUqOS6juaJi+WKqOS4gOmUruWkjeeOsOOAgg0Kb246DQogIHdvcmtmbG93X2Rpc3BhdGNoOg0KICAgIGlucHV0czoNCiAgICAgIG1ha2VfcmVsZWFzZToNCiAgICAgICAgZGVzY3JpcHRpb246IOe8luivkeWujOaIkOWQjuWPkeW4gyBSZWxlYXNlDQogICAgICAgIHR5cGU6IGJvb2xlYW4NCiAgICAgICAgZGVmYXVsdDogdHJ1ZQ0KDQpwZXJtaXNzaW9uczoNCiAgY29udGVudHM6IHdyaXRlDQoNCmpvYnM6DQogIGJ1aWxkOg0KICAgIHN0cmF0ZWd5Og0KICAgICAgZmFpbC1mYXN0OiBmYWxzZQ0KICAgICAgbWF4LXBhcmFsbGVsOiA0DQogICAgICBtYXRyaXg6DQogICAgICAgIGluY2x1ZGU6DQogICAgICAgICAgLSB0YXJnZXQ6IHZlbmRvcl94NjBuZXdfcmcteDYwLW5ldy11YmkNCiAgICAgICAgICAgIHBhY2s6IHg2MG5ldw0KICAgICAgICAgIC0gdGFyZ2V0OiB2ZW5kb3JfeDMwZXByb19yZy14MzBlLXByby11YmkNCiAgICAgICAgICAgIHBhY2s6IHgzMGVwcm8NCiAgICAgICAgICAtIHRhcmdldDogdmVuZG9yX3JneDMwZV9yZy14MzBlLXN0b2NrDQogICAgICAgICAgICBwYWNrOiByZ3gzMGUNCiAgICAgICAgICAtIHRhcmdldDogdmVuZG9yX2JlNzJwcm9fcmctYmU3Mi1wcm8tbW9kDQogICAgICAgICAgICBwYWNrOiBiZTcycHJvDQogICAgdXNlczogLi8uZ2l0aHViL3dvcmtmbG93cy9nbG93cnQtYnVpbGQueW1sDQogICAgd2l0aDoNCiAgICAgIHJlbGVhc2VfdGFnOiBydWlqaWVfNWluMQ0KICAgICAgdGFyZ2V0OiAke3sgbWF0cml4LnRhcmdldCB9fQ0KICAgICAgdmVuZG9yX3BhY2s6ICR7eyBtYXRyaXgucGFjayB9fQ0KICAgICAgdmVuZG9yX3BhdGNoX2xldmVsOiBub25lDQogICAgICBtYWtlX3JlbGVhc2U6ICR7eyBpbnB1dHMubWFrZV9yZWxlYXNlICE9IGZhbHNlIH19DQogICAgICB0YWdfcHJlZml4OiBHbG93cnQtMjUuMTINCiAgICBzZWNyZXRzOiBpbmhlcml0DQo=
+name: 🛠️ Glowrt · 锐捷 4 机型（5in1 对照入口，手动）
+
+# tvliving/lede 的 ruijie-5in1.yml 对应 4 个私有机型：
+# RG-X60 New / RG-X30E Pro / RG-X30E / RG-BE72 Pro。
+# s9 已按用户要求拆成 4 个独立 yml 并行构建并各自带定时；本入口仅用于手动一键复现。
+on:
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - target: vendor_x60new_rg-x60-new-ubi
+            pack: x60new
+          - target: vendor_x30epro_rg-x30e-pro-ubi
+            pack: x30epro
+          - target: vendor_rgx30e_rg-x30e-stock
+            pack: rgx30e
+          - target: vendor_be72pro_rg-be72-pro-mod
+            pack: be72pro
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      release_tag: ruijie_5in1
+      release_tag: ruijie_5in1
+      target: ${{ matrix.target }}
+      vendor_pack: ${{ matrix.pack }}
+      vendor_patch_level: none
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
