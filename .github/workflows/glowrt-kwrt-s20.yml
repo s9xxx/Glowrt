@@ -36,7 +36,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: vendor_s20
-      release_tag: vendor_s20
       target: ${{ matrix.target }}
       vendor_pack: s20
       vendor_patch_level: none
