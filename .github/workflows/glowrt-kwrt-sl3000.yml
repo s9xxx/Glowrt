@@ -35,7 +35,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: vendor_sl3000
-      release_tag: vendor_sl3000
       target: ${{ matrix.target }}
       vendor_pack: sl3000
       vendor_patch_level: none
