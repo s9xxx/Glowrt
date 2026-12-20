@@ -34,7 +34,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: cmcc_mt7981
-      release_tag: cmcc_mt7981
       target: mediatek_filogic_cmcc_mt7981
       device: ${{ matrix.device }}
       cache_key: ${{ matrix.device }}
