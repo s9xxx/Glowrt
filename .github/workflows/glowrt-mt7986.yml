@@ -1,0 +1,100 @@
+name: 🛠️ Glowrt · MT7986 全机型（机型分组并行）
+
+# 机型分组并行：把该 target 的 ALL_PROFILES 机型按组轮询分配到多个 job 并行编译。
+# 每组独立 ccache（cache_key）与 Release tag（release_suffix），编译走 glowrt-build.yml。
+# device_group/total 由 glowrt-build.yml 在 defconfig 后按组过滤机型（关闭 ALL_PROFILES）。
+on:
+  schedule:
+    - cron: '20 13 * * 4'   # 北京时间 = UTC+8
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glowrt-groupbuild-glowrt-mt7986.yml
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 编译组 ${{ matrix.device_group }}/${{ matrix.device_group_total }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+                  - target: mediatek_filogic_mt7986
+                    device_group: '0'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g0
+                    cache_key: mediatek_filogic_mt7986-g0
+                  - target: mediatek_filogic_mt7986
+                    device_group: '1'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g1
+                    cache_key: mediatek_filogic_mt7986-g1
+                  - target: mediatek_filogic_mt7986
+                    device_group: '2'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g2
+                    cache_key: mediatek_filogic_mt7986-g2
+                  - target: mediatek_filogic_mt7986
+                    device_group: '3'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g3
+                    cache_key: mediatek_filogic_mt7986-g3
+                  - target: mediatek_filogic_mt7986
+                    device_group: '4'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g4
+                    cache_key: mediatek_filogic_mt7986-g4
+                  - target: mediatek_filogic_mt7986
+                    device_group: '5'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g5
+                    cache_key: mediatek_filogic_mt7986-g5
+                  - target: mediatek_filogic_mt7986
+                    device_group: '6'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g6
+                    cache_key: mediatek_filogic_mt7986-g6
+                  - target: mediatek_filogic_mt7986
+                    device_group: '7'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g7
+                    cache_key: mediatek_filogic_mt7986-g7
+                  - target: mediatek_filogic_mt7986
+                    device_group: '8'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g8
+                    cache_key: mediatek_filogic_mt7986-g8
+                  - target: mediatek_filogic_mt7986
+                    device_group: '9'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g9
+                    cache_key: mediatek_filogic_mt7986-g9
+                  - target: mediatek_filogic_mt7986
+                    device_group: '10'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g10
+                    cache_key: mediatek_filogic_mt7986-g10
+                  - target: mediatek_filogic_mt7986
+                    device_group: '11'
+                    device_group_total: '12'
+                    release_suffix: mediatek_filogic_mt7986-g11
+                    cache_key: mediatek_filogic_mt7986-g11
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      target: ${{ matrix.target }}
+      device_group: ${{ matrix.device_group }}
+      device_group_total: ${{ matrix.device_group_total }}
+      release_suffix: ${{ matrix.release_suffix }}
+      cache_key: ${{ matrix.cache_key }}
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
