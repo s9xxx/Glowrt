@@ -875,7 +875,7 @@ jobs:
             b=$(basename "$f")
             case "$b" in
               "$PREFIX"-*) : ;;
-              openwrt-*|immortalwrt-*|kwrt-*|lede-*|zerowrt-*|istoreos-*) mv -f "$f" "out/${PREFIX}-$(printf '%s' "$b" | sed -E 's/^[A-Za-z]+-//')" ;;
+              glowrt-*|openwrt-*|immortalwrt-*|kwrt-*|lede-*|zerowrt-*|istoreos-*) mv -f "$f" "out/${PREFIX}-$(printf '%s' "$b" | sed -E 's/^[A-Za-z]+-//')" ;;
               mediatek-*) mv -f "$f" "out/${PREFIX}-${b}" ;;
             esac
           done
