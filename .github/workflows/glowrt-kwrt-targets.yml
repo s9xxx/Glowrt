@@ -21,9 +21,30 @@ concurrency:
 
 jobs:
   build:
+    name: 编译 ${{ matrix.suffix }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - device: imou_lc-hx3001
+            suffix: imou_lc-hx3001
+          - device: tenda_be12-pro
+            suffix: tenda_be12-pro
+          - device: tplink_wma301
+            suffix: tplink_wma301
+          - device: tplink_wma301-stock
+            suffix: tplink_wma301-stock
+          - device: tplink_wma301_2.1
+            suffix: tplink_wma301_2.1
+          - device: tplink_wma301-ubootmod
+            suffix: tplink_wma301-ubootmod
     uses: ./.github/workflows/glowrt-build.yml
     with:
       target: mediatek_filogic_lede_gap
+      device: ${{ matrix.device }}
+      cache_key: ${{ matrix.device }}
+      release_suffix: ${{ matrix.suffix }}
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
     secrets: inherit
