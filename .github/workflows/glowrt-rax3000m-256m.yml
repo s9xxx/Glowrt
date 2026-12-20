@@ -39,7 +39,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: rax3000m_256m
-      release_tag: rax3000m_256m
       target: mediatek_filogic_rax3000m_256m
       device: ${{ matrix.device }}
       cache_key: ${{ matrix.device }}
