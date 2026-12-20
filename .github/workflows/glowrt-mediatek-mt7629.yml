@@ -19,15 +19,28 @@ permissions:
 
 jobs:
   build:
+    name: 编译 ${{ matrix.suffix }}
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        target:
-          - mediatek_mt7629
+        include:
+          - device: mediatek_mt7629-rfb
+            suffix: mediatek_mt7629-rfb
+          - device: iptime_a6004mx
+            suffix: iptime_a6004mx
+          - device: linksys_ea7500-v3
+            suffix: linksys_ea7500-v3
+          - device: netgear_ex6250-v2
+            suffix: netgear_ex6250-v2
+          - device: tplink_eap225-v5
+            suffix: tplink_eap225-v5
     uses: ./.github/workflows/glowrt-build.yml
     with:
-      target: ${{ matrix.target }}
+      target: mediatek_mt7629
+      device: ${{ matrix.device }}
+      cache_key: ${{ matrix.device }}
+      release_suffix: ${{ matrix.suffix }}
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
     secrets: inherit
