@@ -1,1 +1,66 @@
-bmFtZTog8J+boO+4jyBHbG93cnQgwrcgTVQ3OTh4IE90aGVyIERldmljZXPvvIhsZWRlIOenu+akje+8iQ0KDQojIOWNleS4gOWPr+S/oeaehOW7uuWFpeWPoyBnbG93cnQtYnVpbGQueW1s77yaZGV2aWNlcy8g6YWN5pa56amx5YqoICsgY2NhY2hlIDhHICsNCiMgYXJnb24gLyDkuK3mlocgLyBxdWlja3N0YXJ0IC8gaVN0b3JlKD49MTI4TSkgLyBJUEsgLyDlkI7lj7AgMTAuMS4wLjEgcm9vdDpyb29044CCDQpvbjoNCiAgc2NoZWR1bGU6DQogICAgLSBjcm9uOiAnMCAxMCAqICogNicNCiAgd29ya2Zsb3dfZGlzcGF0Y2g6DQogICAgaW5wdXRzOg0KICAgICAgbWFrZV9yZWxlYXNlOg0KICAgICAgICBkZXNjcmlwdGlvbjog57yW6K+R5a6M5oiQ5ZCO5Y+R5biDIFJlbGVhc2UNCiAgICAgICAgdHlwZTogYm9vbGVhbg0KICAgICAgICBkZWZhdWx0OiB0cnVlDQoNCnBlcm1pc3Npb25zOg0KICBjb250ZW50czogd3JpdGUNCg0KY29uY3VycmVuY3k6DQogIGdyb3VwOiBnbG93cnQtbWVkaWF0ZWtfZmlsb2dpY19tdDc5OHhfb3RoZXINCiAgY2FuY2VsLWluLXByb2dyZXNzOiBmYWxzZQ0KDQpqb2JzOg0KICBidWlsZDoNCiAgICBuYW1lOiDnvJbor5EgJHt7IG1hdHJpeC5zdWZmaXggfX0NCiAgICBzdHJhdGVneToNCiAgICAgIGZhaWwtZmFzdDogZmFsc2UNCiAgICAgIG1heC1wYXJhbGxlbDogNA0KICAgICAgbWF0cml4Og0KICAgICAgICBpbmNsdWRlOg0KICAgICAgICAgIC0gZGV2aWNlOiBjZXRyb25fY3QzMDAzLW1vZA0KICAgICAgICAgICAgc3VmZml4OiBjZXRyb25fY3QzMDAzLW1vZA0KICAgICAgICAgIC0gZGV2aWNlOiBjbHhfczIwbA0KICAgICAgICAgICAgc3VmZml4OiBjbHhfczIwbA0KICAgICAgICAgIC0gZGV2aWNlOiBjbWNjX2ExMC1tb2QNCiAgICAgICAgICAgIHN1ZmZpeDogY21jY19hMTAtbW9kDQogICAgICAgICAgLSBkZXZpY2U6IGNtY2NfcmF4MzAwMG1lLWVtbWMNCiAgICAgICAgICAgIHN1ZmZpeDogY21jY19yYXgzMDAwbWUtZW1tYw0KICAgICAgICAgIC0gZGV2aWNlOiBjbWNjX3JheDMwMDBtZS1uYW5kDQogICAgICAgICAgICBzdWZmaXg6IGNtY2NfcmF4MzAwMG1lLW5hbmQNCiAgICAgICAgICAtIGRldmljZTogY3VkeV90cjMwMDAtbW9kDQogICAgICAgICAgICBzdWZmaXg6IGN1ZHlfdHIzMDAwLW1vZA0KICAgICAgICAgIC0gZGV2aWNlOiBmenNfNWdjcGUtcDMNCiAgICAgICAgICAgIHN1ZmZpeDogZnpzXzVnY3BlLXAzDQogICAgICAgICAgLSBkZXZpY2U6IGhmX203OTg2cjEtZW1tYw0KICAgICAgICAgICAgc3VmZml4OiBoZl9tNzk4NnIxLWVtbWMNCiAgICAgICAgICAtIGRldmljZTogaGZfbTc5ODZyMS1uYW5kDQogICAgICAgICAgICBzdWZmaXg6IGhmX203OTg2cjEtbmFuZA0KICAgICAgICAgIC0gZGV2aWNlOiBodWFzaWZlaV93czMwMDYNCiAgICAgICAgICAgIHN1ZmZpeDogaHVhc2lmZWlfd3MzMDA2DQogICAgICAgICAgLSBkZXZpY2U6IGh1YXNpZmVpX3dzMzAwOQ0KICAgICAgICAgICAgc3VmZml4OiBodWFzaWZlaV93czMwMDkNCiAgICAgICAgICAtIGRldmljZTogamRjbG91ZF9yZS1jcy0wNQ0KICAgICAgICAgICAgc3VmZml4OiBqZGNsb3VkX3JlLWNzLTA1DQogICAgICAgICAgLSBkZXZpY2U6IHRwbGlua190bC03ZHI3Mjk5LXYxDQogICAgICAgICAgICBzdWZmaXg6IHRwbGlua190bC03ZHI3Mjk5LXYxDQogICAgdXNlczogLi8uZ2l0aHViL3dvcmtmbG93cy9nbG93cnQtYnVpbGQueW1sDQogICAgd2l0aDoNCiAgICAgIHJlbGVhc2VfdGFnOiBtdDc5OHhfb3RoZXINCiAgICAgIHRhcmdldDogbWVkaWF0ZWtfZmlsb2dpY19tdDc5OHhfb3RoZXINCiAgICAgIGRldmljZTogJHt7IG1hdHJpeC5kZXZpY2UgfX0NCiAgICAgIGNhY2hlX2tleTogJHt7IG1hdHJpeC5kZXZpY2UgfX0NCiAgICAgIHJlbGVhc2Vfc3VmZml4OiAke3sgbWF0cml4LnN1ZmZpeCB9fQ0KICAgICAgbWFrZV9yZWxlYXNlOiAke3sgaW5wdXRzLm1ha2VfcmVsZWFzZSAhPSBmYWxzZSB9fQ0KICAgICAgdGFnX3ByZWZpeDogR2xvd3J0LTI1LjEyDQogICAgc2VjcmV0czogaW5oZXJpdA0K
+name: 🛠️ Glowrt · MT798x Other Devices（lede 移植）
+
+# 单一可信构建入口 glowrt-build.yml：devices/ 配方驱动 + ccache 8G +
+# argon / 中文 / quickstart / iStore(>=128M) / IPK / 后台 10.1.0.1 root:root。
+on:
+  schedule:
+    - cron: '0 10 * * 6'
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: 编译完成后发布 Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glowrt-mediatek_filogic_mt798x_other
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 编译 ${{ matrix.suffix }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - device: cetron_ct3003-mod
+            suffix: cetron_ct3003-mod
+          - device: clx_s20l
+            suffix: clx_s20l
+          - device: cmcc_a10-mod
+            suffix: cmcc_a10-mod
+          - device: cmcc_rax3000me-emmc
+            suffix: cmcc_rax3000me-emmc
+          - device: cmcc_rax3000me-nand
+            suffix: cmcc_rax3000me-nand
+          - device: cudy_tr3000-mod
+            suffix: cudy_tr3000-mod
+          - device: fzs_5gcpe-p3
+            suffix: fzs_5gcpe-p3
+          - device: hf_m7986r1-emmc
+            suffix: hf_m7986r1-emmc
+          - device: hf_m7986r1-nand
+            suffix: hf_m7986r1-nand
+          - device: huasifei_ws3006
+            suffix: huasifei_ws3006
+          - device: huasifei_ws3009
+            suffix: huasifei_ws3009
+          - device: jdcloud_re-cs-05
+            suffix: jdcloud_re-cs-05
+          - device: tplink_tl-7dr7299-v1
+            suffix: tplink_tl-7dr7299-v1
+    uses: ./.github/workflows/glowrt-build.yml
+    with:
+      release_tag: mt798x_other
+      release_tag: mt798x_other
+      target: mediatek_filogic_mt798x_other
+      device: ${{ matrix.device }}
+      cache_key: ${{ matrix.device }}
+      release_suffix: ${{ matrix.suffix }}
+      make_release: ${{ inputs.make_release != false }}
+      tag_prefix: Glowrt-25.12
+    secrets: inherit
