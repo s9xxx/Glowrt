@@ -21,9 +21,44 @@ concurrency:
 
 jobs:
   build:
+    name: 编译 ${{ matrix.suffix }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - device: cetron_ct3003-mod
+            suffix: cetron_ct3003-mod
+          - device: clx_s20l
+            suffix: clx_s20l
+          - device: cmcc_a10-mod
+            suffix: cmcc_a10-mod
+          - device: cmcc_rax3000me-emmc
+            suffix: cmcc_rax3000me-emmc
+          - device: cmcc_rax3000me-nand
+            suffix: cmcc_rax3000me-nand
+          - device: cudy_tr3000-mod
+            suffix: cudy_tr3000-mod
+          - device: fzs_5gcpe-p3
+            suffix: fzs_5gcpe-p3
+          - device: hf_m7986r1-emmc
+            suffix: hf_m7986r1-emmc
+          - device: hf_m7986r1-nand
+            suffix: hf_m7986r1-nand
+          - device: huasifei_ws3006
+            suffix: huasifei_ws3006
+          - device: huasifei_ws3009
+            suffix: huasifei_ws3009
+          - device: jdcloud_re-cs-05
+            suffix: jdcloud_re-cs-05
+          - device: tplink_tl-7dr7299-v1
+            suffix: tplink_tl-7dr7299-v1
     uses: ./.github/workflows/glowrt-build.yml
     with:
       target: mediatek_filogic_mt798x_other
+      device: ${{ matrix.device }}
+      cache_key: ${{ matrix.device }}
+      release_suffix: ${{ matrix.suffix }}
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
     secrets: inherit
