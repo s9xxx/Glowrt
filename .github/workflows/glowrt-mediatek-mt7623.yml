@@ -19,15 +19,24 @@ permissions:
 
 jobs:
   build:
+    name: 编译 ${{ matrix.suffix }}
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        target:
-          - mediatek_mt7623
+        include:
+          - device: bananapi_bpi-r2
+            suffix: bananapi_bpi-r2
+          - device: unielec_u7623-02
+            suffix: unielec_u7623-02
+          - device: unielec_u7623-02-emmc-512m-legacy
+            suffix: unielec_u7623-02-emmc-512m-legacy
     uses: ./.github/workflows/glowrt-build.yml
     with:
-      target: ${{ matrix.target }}
+      target: mediatek_mt7623
+      device: ${{ matrix.device }}
+      cache_key: ${{ matrix.device }}
+      release_suffix: ${{ matrix.suffix }}
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
     secrets: inherit
