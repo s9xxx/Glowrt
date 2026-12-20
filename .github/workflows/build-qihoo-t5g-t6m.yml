@@ -98,6 +98,7 @@ jobs:
             ./scripts/feeds update -a && ./scripts/feeds install -a
           fi
           [ -d feeds/luci/themes/luci-theme-argon ] || [ -d package/feeds/luci/luci-theme-argon ] \
+            || [ -d package/feeds/argon/luci-theme-argon ] \
             || { echo '::error::argon 主题不可用'; exit 1; }
 
       - name: 注入 Qihoo T5G / T6M 机型支持（PR#2436 移植）
