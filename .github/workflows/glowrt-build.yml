@@ -105,7 +105,7 @@ permissions:
 concurrency:
   # 同一 target 的不同 device 必须并行，因此把 device 放进 group；
   # 同 target + 同 device 仍排队，避免同一机型重复构建互相覆盖产物。
-  group: glowrt-build-${{ inputs.target || github.run_id }}-${{ inputs.device || 'all' }}
+  group: glowrt-build-${{ inputs.target || github.run_id }}-${{ inputs.device || inputs.device_group || 'all' }}
   cancel-in-progress: false
 
 env:
