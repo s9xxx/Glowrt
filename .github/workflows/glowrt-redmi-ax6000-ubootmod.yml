@@ -23,10 +23,6 @@ on:
         description: '编译完成后发布 Release'
         type: boolean
         default: true
-  push:
-    branches: [openwrt-25.12]
-    paths:
-      - '.github/workflows/glowrt-redmi-ax6000-ubootmod.yml'
 
 permissions:
   contents: write
@@ -850,7 +846,7 @@ jobs:
           echo "✔ 官方产物齐全（sysupgrade + FIP + preloader）"
 
           echo "===== Glowrt 通用配置硬校验 ====="
-          bash openwrt/devices/common/zero-common.sh verify openwrt openwrt/.config "$B" \
+          ( cd openwrt && bash devices/common/zero-common.sh verify .config bin/targets/mediatek/filogic ) \
             || { echo "::error::argon/中文/quickstart/iStore/IPK/后台地址/WiFi 校验未通过"; exit 1; }
 
           KC=""
