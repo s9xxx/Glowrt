@@ -1,1 +1,455 @@
-bmFtZTog8J+boO+4jyBHbG93cnQg6YCa55So5p6E5bu6ICh3b3JrZmxvd19jYWxsKQ0KDQojIOWNleS4gOWPr+S/oeaehOW7uuWFpeWPo++8mmRldmljZXMvPHRhcmdldD4g6amx5Yqo5py65Z6L6YWN5pa577yMDQojIGRldmljZXMvY29tbW9uL3plcm8tY29tbW9uLnNoIOe7n+S4gOazqOWFpSBhcmdvbivnmbvlvZXog4zmma8gLyBMdUNJIC8g5Lit5paHIC8NCiMgcXVpY2tzdGFydCDpppbpobUgLyBpU3RvcmUoPj0xMjhNKSAvIOW8uuWItiBJUEso5pegIGFwaykgLyDlk4HniYwgR2xvd3J044CCDQojIDkg5Liq5Lit5paHL+S4u+mimC/ova/ku7bkuK3lv4PljIXpgJrov4cgY2NhY2hlIOWkjeeUqOe8luivkee8k+WtmOWKoOmAn+OAgg0KDQpvbjoNCiAgd29ya2Zsb3dfY2FsbDoNCiAgICBpbnB1dHM6DQogICAgICB0YXJnZXQ6DQogICAgICAgIGRlc2NyaXB0aW9uOiBkZXZpY2VzLyDkuIvnmoTmnLrlnovnm67lvZXlkI0NCiAgICAgICAgcmVxdWlyZWQ6IHRydWUNCiAgICAgICAgdHlwZTogc3RyaW5nDQogICAgICBtYWtlX3JlbGVhc2U6DQogICAgICAgIGRlc2NyaXB0aW9uOiDmmK/lkKblj5HluIMgUmVsZWFzZQ0KICAgICAgICByZXF1aXJlZDogZmFsc2UNCiAgICAgICAgZGVmYXVsdDogdHJ1ZQ0KICAgICAgICB0eXBlOiBib29sZWFuDQogICAgICB0YWdfcHJlZml4Og0KICAgICAgICBkZXNjcmlwdGlvbjogUmVsZWFzZSDmoIfnrb7liY3nvIANCiAgICAgICAgcmVxdWlyZWQ6IGZhbHNlDQogICAgICAgIGRlZmF1bHQ6IEdsb3dydC0yNS4xMg0KICAgICAgICB0eXBlOiBzdHJpbmcNCiAgICAgIHJlbGVhc2VfdGFnOg0KICAgICAgICBkZXNjcmlwdGlvbjogUmVsZWFzZSDnu5/kuIDmoIfnrb7lkI7nvIDvvIjkuIDkuKogeW1sIOS4gOS4qiBSZWxlYXNl77yJ44CC55WZ56m65YiZ6Ieq5Yqo55SoIHRhcmdldCDkvZzlkI7nvIDvvJvlpJogdGFyZ2V0IG1hdHJpeCDnmoQgeW1sIOmcgOaYvuW8j+Whq+WGmeS7pemBv+WFjeS4gCB5bWwg5ouG5oiQ5aSa5LiqIFJlbGVhc2UNCiAgICAgICAgcmVxdWlyZWQ6IGZhbHNlDQogICAgICAgIGRlZmF1bHQ6ICcnDQogICAgICAgIHR5cGU6IHN0cmluZw0KICAgICAgdmVuZG9yX3BhY2s6DQogICAgICAgIGRlc2NyaXB0aW9uOiDnp4HmnInorr7lpIfljIUgc2x1Z++8iHNlbGVmLzxzbHVnPu+8ie+8jOeVmeepuuihqOekuuaZrumAmuacuuWeiw0KICAgICAgICByZXF1aXJlZDogZmFsc2UNCiAgICAgICAgZGVmYXVsdDogJycNCiAgICAgICAgdHlwZTogc3RyaW5nDQogICAgICB2ZW5kb3JfcGF0Y2hfbGV2ZWw6DQogICAgICAgIGRlc2NyaXB0aW9uOiDnp4HmnIkga2VybmVsIHBhdGNoIOazqOWFpee6p+WIqyBub25lfG1pbmltYWx8YWxsDQogICAgICAgIHJlcXVpcmVkOiBmYWxzZQ0KICAgICAgICBkZWZhdWx0OiAnbm9uZScNCiAgICAgICAgdHlwZTogc3RyaW5nDQogICAgICBhaXJvaGFfdHVuZToNCiAgICAgICAgZGVzY3JpcHRpb246IOaYr+WQpuazqOWFpSBBaXJvaGEgQU43NTh4IOengeacieaAp+iDveiwg+S8mO+8iOS7hSBhaXJvaGEg5py65Z6L5byA5ZCv77yM5YW25LuW5py65Z6L5L+d5oyBIGZhbHNl77yJDQogICAgICAgIHJlcXVpcmVkOiBmYWxzZQ0KICAgICAgICBkZWZhdWx0OiBmYWxzZQ0KICAgICAgICB0eXBlOiBib29sZWFuDQogICAgICBkZXZpY2U6DQogICAgICAgIGRlc2NyaXB0aW9uOiDljZXmnLrlnovnrKblj7fvvIjlj6/pgInvvIzlj6rnvJbor5Hor6XmnLrlnovvvJvnlZnnqbo957yW6K+R6YWN5pa55YWo6YOo5py65Z6L77yJDQogICAgICAgIHJlcXVpcmVkOiBmYWxzZQ0KICAgICAgICBkZWZhdWx0OiAnJw0KICAgICAgICB0eXBlOiBzdHJpbmcNCiAgICAgIGRldmljZV9ncm91cDoNCiAgICAgICAgZGVzY3JpcHRpb246IOacuuWei+WIhue7hOe0ouW8le+8iDAg6LW377yb5LiOIGRldmljZV9ncm91cF90b3RhbCDphY3lkIjmiorphY3mlrnmnLrlnovova7or6LliIbmiJDlpJrnu4TlubbooYzvvIkNCiAgICAgICAgcmVxdWlyZWQ6IGZhbHNlDQogICAgICAgIGRlZmF1bHQ6ICcnDQogICAgICAgIHR5cGU6IHN0cmluZw0KICAgICAgZGV2aWNlX2dyb3VwX3RvdGFsOg0KICAgICAgICBkZXNjcmlwdGlvbjog5py65Z6L5YiG57uE5oC75pWw77yI57uE5pWwPeW5tuihjCBqb2Ig5pWw77yJDQogICAgICAgIHJlcXVpcmVkOiBmYWxzZQ0KICAgICAgICBkZWZhdWx0OiAnJw0KICAgICAgICB0eXBlOiBzdHJpbmcNCiAgICAgIHJlbGVhc2Vfc3VmZml4Og0KICAgICAgICBkZXNjcmlwdGlvbjogUmVsZWFzZSDmoIfnrb7lkI7nvIDvvIjlj6/pgInvvIzljZXmnLrlnovni6znq4sgeW1sIOeUqOadpeWMuuWIhiB0YWfvvIkNCiAgICAgICAgcmVxdWlyZWQ6IGZhbHNlDQogICAgICAgIGRlZmF1bHQ6ICcnDQogICAgICAgIHR5cGU6IHN0cmluZw0KICAgICAgY2FjaGVfa2V5Og0KICAgICAgICBkZXNjcmlwdGlvbjogY2NhY2hlIOe8k+WtmOWIhue7hOmUru+8iOW5tuihjOWkmuacuuWei+aXtuaMieacuuWei+malOemu+e8k+WtmO+8iQ0KICAgICAgICByZXF1aXJlZDogZmFsc2UNCiAgICAgICAgZGVmYXVsdDogJycNCiAgICAgICAgdHlwZTogc3RyaW5nDQogIHdvcmtmbG93X2Rpc3BhdGNoOg0KICAgIGlucHV0czoNCiAgICAgIHRhcmdldDoNCiAgICAgICAgZGVzY3JpcHRpb246IOacuuWei+ebruW9le+8iGRldmljZXMvIOS4i++8iQ0KICAgICAgICByZXF1aXJlZDogdHJ1ZQ0KICAgICAgICB0eXBlOiBzdHJpbmcNCiAgICAgIG1ha2VfcmVsZWFzZToNCiAgICAgICAgZGVzY3JpcHRpb246IOaYr+WQpuWPkeW4gyBSZWxlYXNlDQogICAgICAgIHJlcXVpcmVkOiBmYWxzZQ0KICAgICAgICBkZWZhdWx0OiB0cnVlDQogICAgICAgIHR5cGU6IGJvb2xlYW4NCiAgICAgIGRldmljZToNCiAgICAgICAgZGVzY3JpcHRpb246IOWNleacuuWei+espuWPt++8iOWPr+mAie+8iQ0KICAgICAgICByZXF1aXJlZDogZmFsc2UNCiAgICAgICAgZGVmYXVsdDogJycNCiAgICAgICAgdHlwZTogc3RyaW5nDQogICAgICBkZXZpY2VfZ3JvdXA6DQogICAgICAgIGRlc2NyaXB0aW9uOiDmnLrlnovliIbnu4TntKLlvJXvvIgwIOi1t++8iQ0KICAgICAgICByZXF1aXJlZDogZmFsc2UNCiAgICAgICAgZGVmYXVsdDogJycNCiAgICAgICAgdHlwZTogc3RyaW5nDQogICAgICBkZXZpY2VfZ3JvdXBfdG90YWw6DQogICAgICAgIGRlc2NyaXB0aW9uOiDmnLrlnovliIbnu4TmgLvmlbANCiAgICAgICAgcmVxdWlyZWQ6IGZhbHNlDQogICAgICAgIGRlZmF1bHQ6ICcnDQogICAgICAgIHR5cGU6IHN0cmluZw0KICAgICAgcmVsZWFzZV9zdWZmaXg6DQogICAgICAgIGRlc2NyaXB0aW9uOiBSZWxlYXNlIOagh+etvuWQjue8gO+8iOWPr+mAie+8iQ0KICAgICAgICByZXF1aXJlZDogZmFsc2UNCiAgICAgICAgZGVmYXVsdDogJycNCiAgICAgICAgdHlwZTogc3RyaW5nDQogICAgICBjYWNoZV9rZXk6DQogICAgICAgIGRlc2NyaXB0aW9uOiBjY2FjaGUg57yT5a2Y5YiG57uE6ZSu77yI5Y+v6YCJ77yJDQogICAgICAgIHJlcXVpcmVkOiBmYWxzZQ0KICAgICAgICBkZWZhdWx0OiAnJw0KICAgICAgICB0eXBlOiBzdHJpbmcNCg0KcGVybWlzc2lvbnM6DQogIGNvbnRlbnRzOiB3cml0ZQ0KDQpjb25jdXJyZW5jeToNCiAgIyDlkIzkuIAgdGFyZ2V0IOeahOS4jeWQjCBkZXZpY2Ug5b+F6aG75bm26KGM77yM5Zug5q2k5oqKIGRldmljZSDmlL7ov5sgZ3JvdXDvvJsNCiAgIyDlkIwgdGFyZ2V0ICsg5ZCMIGRldmljZSDku43mjpLpmJ/vvIzpgb/lhY3lkIzkuIDmnLrlnovph43lpI3mnoTlu7rkupLnm7jopobnm5bkuqfnianjgIINCiAgZ3JvdXA6IGdsb3dydC1idWlsZC0ke3sgaW5wdXRzLnRhcmdldCB8fCBnaXRodWIucnVuX2lkIH19LSR7eyBpbnB1dHMuZGV2aWNlIHx8IGlucHV0cy5kZXZpY2VfZ3JvdXAgfHwgJ2FsbCcgfX0NCiAgY2FuY2VsLWluLXByb2dyZXNzOiBmYWxzZQ0KDQplbnY6DQogIFRaOiBBc2lhL1NoYW5naGFpDQogIFRBUkdFVDogJHt7IGlucHV0cy50YXJnZXQgfX0NCiAgVkVORE9SX1BBQ0s6ICR7eyBpbnB1dHMudmVuZG9yX3BhY2sgfHwgJycgfX0NCiAgVkVORE9SX1BBVENIX0xFVkVMOiAke3sgaW5wdXRzLnZlbmRvcl9wYXRjaF9sZXZlbCB8fCAnbm9uZScgfX0NCiAgQUlST0hBX1RVTkU6ICR7eyBpbnB1dHMuYWlyb2hhX3R1bmUgPT0gdHJ1ZSB9fQ0KICBUQUdfUFJFRklYOiAke3sgaW5wdXRzLnRhZ19wcmVmaXggfHwgJ0dsb3dydC0yNS4xMicgfX0NCiAgUkVMRUFTRV9UQUc6ICR7eyBpbnB1dHMucmVsZWFzZV90YWcgfHwgJycgfX0NCiAgREVWSUNFOiAke3sgaW5wdXRzLmRldmljZSB8fCAnJyB9fQ0KICBERVZJQ0VfR1JPVVA6ICR7eyBpbnB1dHMuZGV2aWNlX2dyb3VwIHx8ICcnIH19DQogIERFVklDRV9HUk9VUF9UT1RBTDogJHt7IGlucHV0cy5kZXZpY2VfZ3JvdXBfdG90YWwgfHwgJycgfX0NCiAgUkVMRUFTRV9TVUZGSVg6ICR7eyBpbnB1dHMucmVsZWFzZV9zdWZmaXggfHwgJycgfX0NCiAgQ0FDSEVfS0VZOiAke3sgaW5wdXRzLmNhY2hlX2tleSB8fCBpbnB1dHMucmVsZWFzZV9zdWZmaXggfHwgaW5wdXRzLmRldmljZSB8fCAnYWxsJyB9fQ0KICBDQ0FDSEVfRElSOiAke3sgZ2l0aHViLndvcmtzcGFjZSB9fS8uY2NhY2hlDQogIENDQUNIRV9NQVhTSVpFOiA4Rw0KICBDQ0FDSEVfQ09NUFJFU1M6ICJ0cnVlIg0KICBDQ0FDSEVfTk9IQVNIRElSOiAidHJ1ZSINCiAgQ0NBQ0hFX0NPTVBJTEVSQ0hFQ0s6IGNvbnRlbnQNCg0Kam9iczoNCiAgYnVpbGQ6DQogICAgcnVucy1vbjogdWJ1bnR1LTI0LjA0DQogICAgdGltZW91dC1taW51dGVzOiAzNTANCiAgICBzdGVwczoNCiAgICAgIC0gbmFtZTog5qOA5Ye6IEdsb3dydCDmupDnoIHvvIjlkKsgZGV2aWNlcy8g6YWN5pa577yJDQogICAgICAgIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQNCiAgICAgICAgd2l0aDoNCiAgICAgICAgICBmZXRjaC1kZXB0aDogMQ0KDQogICAgICAtIG5hbWU6IOmHiuaUvuejgeebmOepuumXtA0KICAgICAgICBydW46IHwNCiAgICAgICAgICBzdWRvIHJtIC1yZiAvdXNyL3NoYXJlL2RvdG5ldCAvdXNyL2xvY2FsL2xpYi9hbmRyb2lkIC9vcHQvZ2hjIFwNCiAgICAgICAgICAgICAgICAgICAgICAvb3B0L2hvc3RlZHRvb2xjYWNoZSAvdXNyL2xvY2FsL3NoYXJlL2Jvb3N0IFwNCiAgICAgICAgICAgICAgICAgICAgICAvdXNyL2xvY2FsL2xpYi9ub2RlX21vZHVsZXMgL3Vzci9saWIvanZtIFwNCiAgICAgICAgICAgICAgICAgICAgICAvdXNyL3NoYXJlL3N3aWZ0IC91c3Ivc2hhcmUvbWluaWNvbmRhIC91c3Ivc2hhcmUvcnVzdCBcDQogICAgICAgICAgICAgICAgICAgICAgL3Vzci9zaGFyZS9rb3RsaW5jIC91c3Ivc2hhcmUvZ3JhZGxlLSogL29wdC9heiAyPi9kZXYvbnVsbCB8fCB0cnVlDQogICAgICAgICAgc3VkbyBzeXN0ZW1jdGwgc3RvcCBkb2NrZXIgZG9ja2VyLnNvY2tldCAyPi9kZXYvbnVsbCB8fCB0cnVlDQogICAgICAgICAgc3VkbyBybSAtcmYgL3Zhci9saWIvZG9ja2VyIC92YXIvbGliL2NvbnRhaW5lcmQgMj4vZGV2L251bGwgfHwgdHJ1ZQ0KICAgICAgICAgIHN1ZG8gYXB0LWdldCBjbGVhbg0KICAgICAgICAgIGRmIC1oVA0KDQogICAgICAtIG5hbWU6IOWuieijhee8luivkeS+nei1lg0KICAgICAgICBlbnY6DQogICAgICAgICAgREVCSUFOX0ZST05URU5EOiBub25pbnRlcmFjdGl2ZQ0KICAgICAgICBydW46IHwNCiAgICAgICAgICBzdWRvIGFwdC1nZXQgdXBkYXRlIC1xcQ0KICAgICAgICAgIHN1ZG8gYXB0LWdldCBpbnN0YWxsIC15IC1xcSBidWlsZC1lc3NlbnRpYWwgY2xhbmcgZmxleCBiaXNvbiBnKysgZ2F3ayBcDQogICAgICAgICAgICBnY2MtbXVsdGlsaWIgZysrLW11bHRpbGliIGdldHRleHQgZ2l0IGxpYm5jdXJzZXMtZGV2IGxpYnNzbC1kZXYgXA0KICAgICAgICAgICAgbGliZWxmLWRldiBweXRob24zLWRldiBweXRob24zLXNldHVwdG9vbHMgcnN5bmMgdW56aXAgemxpYjFnLWRldiBcDQogICAgICAgICAgICBmaWxlIHdnZXQgY2NhY2hlIHpzdGQgc3dpZyB0aW1lIHhzbHRwcm9jIHN1YnZlcnNpb24gYmMgcGF0Y2ggYnppcDIgXA0KICAgICAgICAgICAgbGlidG9vbC1iaW4gcGtnLWNvbmZpZyBhdXRvY29uZiBhdXRvbWFrZQ0KICAgICAgICAgIGdpdCBjb25maWcgLS1nbG9iYWwgdXNlci5uYW1lICJHaXRIdWIgQWN0aW9ucyINCiAgICAgICAgICBnaXQgY29uZmlnIC0tZ2xvYmFsIHVzZXIuZW1haWwgImFjdGlvbnNAZ2l0aHViLmNvbSINCg0KICAgICAgLSBuYW1lOiDmgaLlpI0gY2NhY2hl77yI5oyJ5py65Z6L6ZqU56a777yMOSDkuKrkuLvpopgv6L2v5Lu25Lit5b+D5YyF6ZqP5YWo6YeP57yW6K+R5aSN55So57yT5a2Y77yJDQogICAgICAgIHVzZXM6IGFjdGlvbnMvY2FjaGVAdjQNCiAgICAgICAgd2l0aDoNCiAgICAgICAgICBwYXRoOiAke3sgZW52LkNDQUNIRV9ESVIgfX0NCiAgICAgICAgICBrZXk6IGNjYWNoZS1HbG93cnQtJHt7IGVudi5UQVJHRVQgfX0tJHt7IGVudi5DQUNIRV9LRVkgfX0tJHt7IGdpdGh1Yi5ydW5faWQgfX0NCiAgICAgICAgICByZXN0b3JlLWtleXM6IHwNCiAgICAgICAgICAgIGNjYWNoZS1HbG93cnQtJHt7IGVudi5UQVJHRVQgfX0tJHt7IGVudi5DQUNIRV9LRVkgfX0tDQogICAgICAgICAgICBjY2FjaGUtR2xvd3J0LSR7eyBlbnYuVEFSR0VUIH19LQ0KICAgICAgICAgICAgY2NhY2hlLUdsb3dydC0NCiAgICAgICAgICBzYXZlLWFsd2F5czogdHJ1ZQ0KDQogICAgICAtIG5hbWU6IOagoemqjOacuuWei+mFjeaWuQ0KICAgICAgICBydW46IHwNCiAgICAgICAgICBzZXQgLWUNCiAgICAgICAgICBbIC1kICJkZXZpY2VzLyRUQVJHRVQiIF0gfHwgeyBlY2hvICI6OmVycm9yOjpkZXZpY2VzLyRUQVJHRVQg5LiN5a2Y5ZyoIjsgZXhpdCAxOyB9DQogICAgICAgICAgWyAtZiAiZGV2aWNlcy9jb21tb24vemVyby1jb21tb24uc2giIF0gfHwgeyBlY2hvICI6OmVycm9yOjp6ZXJvLWNvbW1vbi5zaCDnvLrlpLEiOyBleGl0IDE7IH0NCiAgICAgICAgICBlY2hvICLmnLrlnos6IGRldmljZXMvJFRBUkdFVCINCiAgICAgICAgICBlY2hvICLmupDnoIEgY29tbWl0OiAkKGdpdCByZXYtcGFyc2UgSEVBRCkiDQoNCiAgICAgIC0gbmFtZTog5bqU55So5py65Z6LIGRpeSAvIOihpeS4gQ0KICAgICAgICBydW46IHwNCiAgICAgICAgICBzZXQgLWV1byBwaXBlZmFpbA0KICAgICAgICAgIGdpdF9jbG9uZV9wYXRoKCkgew0KICAgICAgICAgICAgdHJhcCAncm0gLXJmICIkdG1wZGlyIicgRVhJVA0KICAgICAgICAgICAgYnJhbmNoPSIkMSIgcnVybD0iJDIiIG12PSIkMyINCiAgICAgICAgICAgIFtbICIkbXYiICE9ICJtdiIgXV0gJiYgc2hpZnQgMiB8fCBzaGlmdCAzDQogICAgICAgICAgICByb290ZGlyPSIkUFdEIg0KICAgICAgICAgICAgdG1wZGlyPSIkKG1rdGVtcCAtZCkiIHx8IGV4aXQgMQ0KICAgICAgICAgICAgZ2l0IGNsb25lIC1xIC1iICIkYnJhbmNoIiAtLWRlcHRoIDEgLS1maWx0ZXI9YmxvYjpub25lIC0tc3BhcnNlICIkcnVybCIgIiR0bXBkaXIiDQogICAgICAgICAgICAoY2QgIiR0bXBkaXIiICYmIGdpdCBzcGFyc2UtY2hlY2tvdXQgaW5pdCAtLWNvbmUgJiYgZ2l0IHNwYXJzZS1jaGVja291dCBzZXQgIiRAIikNCiAgICAgICAgICAgIGlmIFtbICIkbXYiICE9ICJtdiIgXV07IHRoZW4gY3AgLXJuICIkdG1wZGlyIi8qICIkcm9vdGRpciIvOyBlbHNlIG12IC1uICIkdG1wZGlyIi8qICIkcm9vdGRpciIvOyBmaQ0KICAgICAgICAgICAgY2QgIiRyb290ZGlyIg0KICAgICAgICAgIH0NCiAgICAgICAgICBleHBvcnQgLWYgZ2l0X2Nsb25lX3BhdGgNCiAgICAgICAgICBleHBvcnQgUkVQT19UT0tFTj0iJHt7IHNlY3JldHMuR0lUSFVCX1RPS0VOIH19Ig0KDQogICAgICAgICAgaWYgWyAtZCAiZGV2aWNlcy8kVEFSR0VUL2RpeSIgXTsgdGhlbg0KICAgICAgICAgICAgY3AgLWEgImRldmljZXMvJFRBUkdFVC9kaXkvLiIgLi8NCiAgICAgICAgICAgIGVjaG8gIltva10g5bey6KaG55uWIGRldmljZXMvJFRBUkdFVC9kaXkvIg0KICAgICAgICAgIGZpDQogICAgICAgICAgaWYgWyAtZiAiZGV2aWNlcy8kVEFSR0VUL2RpeS5zaCIgXTsgdGhlbg0KICAgICAgICAgICAgYmFzaCAiZGV2aWNlcy8kVEFSR0VUL2RpeS5zaCINCiAgICAgICAgICBmaQ0KICAgICAgICAgICMgQWlyb2hhIEFONzU4eCDnp4HmnInmgKfog73osIPkvJjvvIjooaXkuIHmrrXvvInvvJrku4UgYWlyb2hhX3R1bmU9dHJ1ZSDnmoTmnLrlnovosIPnlKjvvIwNCiAgICAgICAgICAjIOeLrOeri+ebruW9lSBkZXZpY2VzLzx0YXJnZXQ+L3ByaXZhdGUv77yM5bimIGZvcmsg5YW85a655o6i5rWL5LiO5bmC562J77yM5LiN5b2x5ZON5YW25LuWIHRhcmdldOOAgg0KICAgICAgICAgIGlmIFsgIiR7QUlST0hBX1RVTkU6LWZhbHNlfSIgPSAidHJ1ZSIgXSAmJiBbIC1mICJkZXZpY2VzLyRUQVJHRVQvcHJpdmF0ZS90dW5lLnNoIiBdOyB0aGVuDQogICAgICAgICAgICBiYXNoICJkZXZpY2VzLyRUQVJHRVQvcHJpdmF0ZS90dW5lLnNoIiBwYXRjaGVzIC4gfHwgZWNobyAiOjp3YXJuaW5nOjphaXJvaGEtdHVuZSDooaXkuIHms6jlhaXlvILluLjvvIznu6fnu63vvIjosIPkvJjpnZ7lv4XpnIDvvIkiDQogICAgICAgICAgZmkNCiAgICAgICAgICBta2RpciAtcCAiZGV2aWNlcy8kVEFSR0VUL3BhdGNoZXMiDQogICAgICAgICAgZmluZCAiZGV2aWNlcy8kVEFSR0VUL3BhdGNoZXMiIC1tYXhkZXB0aCAxIC10eXBlIGYgLW5hbWUgJyoucmV2ZXJ0LnBhdGNoJyAtcHJpbnQwIDI+L2Rldi9udWxsIFwNCiAgICAgICAgICAgIHwgc29ydCAteiB8IHhhcmdzIC0wIC1yIC1uMSBwYXRjaCAtZCAuIC1SIC0tbm8tYmFja3VwLWlmLW1pc21hdGNoIC1wMSAtRiAxIHx8IHRydWUNCiAgICAgICAgICBmaW5kICJkZXZpY2VzLyRUQVJHRVQvcGF0Y2hlcyIgLW1heGRlcHRoIDEgLXR5cGUgZiAtbmFtZSAnKi5wYXRjaCcgXA0KICAgICAgICAgICAgISAtbmFtZSAnKi5yZXZlcnQucGF0Y2gnICEgLW5hbWUgJyouYmluLnBhdGNoJyAtcHJpbnQwIDI+L2Rldi9udWxsIFwNCiAgICAgICAgICAgIHwgc29ydCAteiB8IHhhcmdzIC0wIC1yIC1uMSBwYXRjaCAtZCAuIC0tbm8tYmFja3VwLWlmLW1pc21hdGNoIC1wMSAtRiAxIHx8IHRydWUNCg0KICAgICAgICAgICMg56eB5pyJ6K6+5aSH5YyF5rOo5YWl77yIS3dydC9sZWRlIHNlbGVm77yJ77ya5LuFIHZlbmRvcl8qIOmFjeaWuemcgOimgQ0KICAgICAgICAgIGlmIFsgLW4gIiR7VkVORE9SX1BBQ0s6LX0iIF07IHRoZW4NCiAgICAgICAgICAgIGJhc2ggZGV2aWNlcy9jb21tb24vdmVuZG9yLXBhY2suc2ggaW5qZWN0IC4gIiRWRU5ET1JfUEFDSyIgIiR7VkVORE9SX1BBVENIX0xFVkVMOi1ub25lfSINCiAgICAgICAgICAgIGVjaG8gIltva10g56eB5pyJ6K6+5aSH5YyFICRWRU5ET1JfUEFDSyDlt7Lms6jlhaUiDQogICAgICAgICAgZmkNCg0KICAgICAgLSBuYW1lOiDmm7TmlrAgZmVlZHPvvIjluKbph43or5XvvIkNCiAgICAgICAgcnVuOiB8DQogICAgICAgICAgc2V0IC1vIHBpcGVmYWlsDQogICAgICAgICAgZm9yIGkgaW4gMSAyIDM7IGRvDQogICAgICAgICAgICBpZiAuL3NjcmlwdHMvZmVlZHMgdXBkYXRlIC1hICYmIC4vc2NyaXB0cy9mZWVkcyBpbnN0YWxsIC1hOyB0aGVuIGVjaG8gIltva10gZmVlZHMg5a6M5oiQIjsgZXhpdCAwOyBmaQ0KICAgICAgICAgICAgZWNobyAiOjp3YXJuaW5nOjpmZWVkcyDnrKwgJGkg5qyh5aSx6LSlIjsgcm0gLXJmIGZlZWRzOyBzbGVlcCAxNQ0KICAgICAgICAgIGRvbmUNCiAgICAgICAgICBlY2hvICI6OmVycm9yOjpmZWVkcyB1cGRhdGUvaW5zdGFsbCDov57nu63lpLHotKUiOyBleGl0IDENCg0KICAgICAgLSBuYW1lOiDnlJ/miJAgLmNvbmZpZ++8iGFyZ29uK+iDjOaZry9MdUNJL+S4reaWhy9xdWlja3N0YXJ0L0lQS++8iQ0KICAgICAgICBydW46IHwNCiAgICAgICAgICBzZXQgLWV1byBwaXBlZmFpbA0KICAgICAgICAgIGNhdCBkZXZpY2VzL2NvbW1vbi8uY29uZmlnICJkZXZpY2VzLyRUQVJHRVQvLmNvbmZpZyIgPiAuY29uZmlnDQogICAgICAgICAgZWNobyA+PiAuY29uZmlnDQogICAgICAgICAgYmFzaCBkZXZpY2VzL2NvbW1vbi96ZXJvLWNvbW1vbi5zaCBwcmVwYXJlDQogICAgICAgICAgYmFzaCBkZXZpY2VzL2NvbW1vbi96ZXJvLWNvbW1vbi5zaCBjb25maWcgLmNvbmZpZw0KICAgICAgICAgICMgQWlyb2hhIOengeacieiwg+S8mO+8mnplcm8tY29tbW9uIGNvbmZpZyDkuYvlkI7pk7ogZmlsZXMgb3Zlcmxhee+8iOmBv+WFjeiiq+mAmueUqOmFjee9ruimhueblu+8ie+8jA0KICAgICAgICAgICMg5bm25bm25YWl5oCn6IO96L2v5Lu25YyFIGZyYWdtZW5077yI5Y2V5py65Z6L6L+H5ruk5Y+q5aSE55CGIFRBUkdFVF9ERVZJQ0Ug56ym5Y+377yM5LiN5b2x5ZON6L+Z5Lqb5YyF77yJ44CCDQogICAgICAgICAgaWYgWyAiJHtBSVJPSEFfVFVORTotZmFsc2V9IiA9ICJ0cnVlIiBdICYmIFsgLWYgImRldmljZXMvJFRBUkdFVC9wcml2YXRlL3R1bmUuc2giIF07IHRoZW4NCiAgICAgICAgICAgIGJhc2ggImRldmljZXMvJFRBUkdFVC9wcml2YXRlL3R1bmUuc2giIGZpbGVzIC4gfHwgZWNobyAiOjp3YXJuaW5nOjphaXJvaGEtdHVuZSBmaWxlcyDlvILluLgiDQogICAgICAgICAgICBpZiBbIC1mICJkZXZpY2VzLyRUQVJHRVQvcHJpdmF0ZS9wYWNrYWdlcy5mcmFnbWVudCIgXTsgdGhlbg0KICAgICAgICAgICAgICBjYXQgImRldmljZXMvJFRBUkdFVC9wcml2YXRlL3BhY2thZ2VzLmZyYWdtZW50IiA+PiAuY29uZmlnDQogICAgICAgICAgICAgIGVjaG8gIltva10g5bey5bm25YWlIEFpcm9oYSDmgKfog73ova/ku7bljIUgZnJhZ21lbnQiDQogICAgICAgICAgICBmaQ0KICAgICAgICAgIGZpDQogICAgICAgICAgcm0gLWYgdG1wLy5wYWNrYWdlaW5mbyB0bXAvLmNvbmZpZy1wYWNrYWdlLmluDQogICAgICAgICAgbWFrZSBkZWZjb25maWcNCiAgICAgICAgICBiYXNoIGRldmljZXMvY29tbW9uL3plcm8tY29tbW9uLnNoIGZvcmNlIC5jb25maWcNCiAgICAgICAgICAjIOWNleacuuWei+eLrOeri+WFpeWPo++8muWPquS/neeVmeaMh+WumiB0YXJnZXQgZGV2aWNl77yM5YW25L2Z5pi+5byP572u5Li6IG5vdCBzZXQNCiAgICAgICAgICBpZiBbIC1uICIke0RFVklDRTotfSIgXTsgdGhlbg0KICAgICAgICAgICAgIyBkZXZpY2Ug56ym5Y+35YmN57yA6ZqP5bmz5Y+w5Y+Y5YyW77yIbWVkaWF0ZWtfZmlsb2dpYyAvIG1lZGlhdGVrX210NzYyMyAvIGlwcTgwNnhfZ2VuZXJpYyAvIGFybXNyX2FybXY4IC4uLu+8ie+8jA0KICAgICAgICAgICAgIyDlv4Xpobvku44gLmNvbmZpZyDliqjmgIHop6PmnpDor6XmnLrlnovlr7nlupTnmoTlrozmlbTnrKblj7fvvIzkuI3og73noaznvJbnoIEgbWVkaWF0ZWtfZmlsb2dpY+OAgg0KICAgICAgICAgICAgc3ltPSQoZ3JlcCAtRSAnXkNPTkZJR19UQVJHRVRfREVWSUNFX1tePV0qX0RFVklDRV8nIC5jb25maWcgfCBncmVwIC1GIC1tMSAiX0RFVklDRV8ke0RFVklDRX09eSIgfHwgdHJ1ZSkNCiAgICAgICAgICAgIFsgLW4gIiRzeW0iIF0gfHwgeyBlY2hvICI6OmVycm9yOjrljZXmnLrlnosgREVWSUNFXyR7REVWSUNFfT15IOacquWcqCAuY29uZmlnIOS4re+8jOajgOafpemFjeaWueaYr+WQpuWMuemFjSI7IGV4aXQgMTsgfQ0KICAgICAgICAgICAgYXdrIC12IGtlZXA9IiRzeW0iICcNCiAgICAgICAgICAgICAgL15DT05GSUdfVEFSR0VUX0RFVklDRV9bXj1dKl9ERVZJQ0VfW149XSs9eSQvIHsNCiAgICAgICAgICAgICAgICBpZiAoJDAgPT0ga2VlcCkgeyBwcmludDsgbmV4dCB9DQogICAgICAgICAgICAgICAgcHJpbnQgIiMgIiBzdWJzdHIoJDAsIDEsIGluZGV4KCQwLCAiPSIpIC0gMSkgIiBpcyBub3Qgc2V0IjsgbmV4dA0KICAgICAgICAgICAgICB9DQogICAgICAgICAgICAgIHsgcHJpbnQgfQ0KICAgICAgICAgICAgJyAuY29uZmlnID4gLmNvbmZpZy5zaW5nbGUgJiYgbXYgLmNvbmZpZy5zaW5nbGUgLmNvbmZpZw0KICAgICAgICAgICAgbWFrZSBkZWZjb25maWcNCiAgICAgICAgICAgIGJhc2ggZGV2aWNlcy9jb21tb24vemVyby1jb21tb24uc2ggZm9yY2UgLmNvbmZpZw0KICAgICAgICAgICAgZWNobyAiW29rXSDku4Xkv53nlZnmnLrlnos6ICRzeW0iDQogICAgICAgICAgZmkNCiAgICAgICAgICBlY2hvICI9PT09PSDnm67moIfmnLrlnosgPT09PT0iDQogICAgICAgICAgIyDmnLrlnovnu4TlubbooYzvvJpBTExfUFJPRklMRVMg6YWN5pa55Zyo5LiK5pa5IGRlZmNvbmZpZyDlkI7miorlhajpg6jmnLrlnovlsZXlvIDkuLogPXnjgIINCiAgICAgICAgICAjIOi/memHjOaMiee7hOe0ouW8lei9ruivouWIhumFjeacuuWei++8jOWFs+mXrSBBTExfUFJPRklMRVMg5ZCO5Y+q5L+d55WZ5pys57uE5py65Z6L77yM5YaNIGRlZmNvbmZpZ+OAgg0KICAgICAgICAgICMg5Lyq5py65Z6L77yIKi1taWdyYXRpb24gLyAqLWNvbW1vbiAvICpfYmFzZSDmqKHmnb/vvIlkZWZjb25maWcg5ZCO6YCa5bi45Li6ID1u77yM5aSp54S25LiN5Lya6L+b5YWl5YiX6KGo44CCDQogICAgICAgICAgaWYgWyAtbiAiJHtERVZJQ0VfR1JPVVA6LX0iIF07IHRoZW4NCiAgICAgICAgICAgIG1hcGZpbGUgLXQgX2FsbCA8IDwoZ3JlcCAtRSAnXkNPTkZJR19UQVJHRVRfREVWSUNFX1tePV0qX0RFVklDRV9bXj1dKz15JCcgLmNvbmZpZyB8IHNvcnQpDQogICAgICAgICAgICBbICIkeyNfYWxsW0BdfSIgLWd0IDAgXSB8fCB7IGVjaG8gIjo6ZXJyb3I6OuacuuWei+e7hOWxleW8gOWQjuaXoOS7u+S9lSA9eSDmnLrlnovvvIzmo4Dmn6XphY3mlrkvQUxMX1BST0ZJTEVTIjsgZXhpdCAxOyB9DQogICAgICAgICAgICBfdG90YWw9JHtERVZJQ0VfR1JPVVBfVE9UQUw6LTF9OyBfZ2k9JHtERVZJQ0VfR1JPVVA6LTB9DQogICAgICAgICAgICBfa2VlcHM9IiINCiAgICAgICAgICAgIGZvciAoKGk9X2dpOyBpPCR7I19hbGxbQF19OyBpKz1fdG90YWwpKTsgZG8NCiAgICAgICAgICAgICAgX2tlZXBzPSIkX2tlZXBzICR7X2FsbFskaV19Ig0KICAgICAgICAgICAgZG9uZQ0KICAgICAgICAgICAgWyAtbiAiJF9rZWVwcyIgXSB8fCB7IGVjaG8gIjo6ZXJyb3I6OuacuuWei+e7hCAkX2dpLyRfdG90YWwg5peg5Yy56YWN5py65Z6LIjsgZXhpdCAxOyB9DQogICAgICAgICAgICBzZWQgLWkgJ3MvXkNPTkZJR19UQVJHRVRfQUxMX1BST0ZJTEVTPXkkLyMgQ09ORklHX1RBUkdFVF9BTExfUFJPRklMRVMgaXMgbm90IHNldC8nIC5jb25maWcNCiAgICAgICAgICAgIGF3ayAtdiBrZWVwcz0iJF9rZWVwcyIgJ0JFR0lOIHsgbj1zcGxpdChrZWVwcyxhLCIgIik7IGZvcihpPTE7aTw9bjtpKyspIGtlZXBbYVtpXV09MSB9DQogICAgICAgICAgICAgIC9eQ09ORklHX1RBUkdFVF9ERVZJQ0VfW149XSpfREVWSUNFX1tePV0rPXkkLyB7DQogICAgICAgICAgICAgICAgaWYgKCQwIGluIGtlZXApIHsgcHJpbnQ7IG5leHQgfQ0KICAgICAgICAgICAgICAgIHByaW50ICIjICIgc3Vic3RyKCQwLCAxLCBpbmRleCgkMCwgIj0iKSAtIDEpICIgaXMgbm90IHNldCI7IG5leHQNCiAgICAgICAgICAgICAgfQ0KICAgICAgICAgICAgICB7IHByaW50IH0NCiAgICAgICAgICAgICcgLmNvbmZpZyA+IC5jb25maWcuZ3JvdXAgJiYgbXYgLmNvbmZpZy5ncm91cCAuY29uZmlnDQogICAgICAgICAgICBtYWtlIGRlZmNvbmZpZw0KICAgICAgICAgICAgYmFzaCBkZXZpY2VzL2NvbW1vbi96ZXJvLWNvbW1vbi5zaCBmb3JjZSAuY29uZmlnDQogICAgICAgICAgICBlY2hvICJbb2tdIOacuuWei+e7hCAkX2dpLyRfdG90YWwg5YWxICQoZWNobyAkX2tlZXBzIHwgd2MgLXcpIOWPsDogJF9rZWVwcyINCiAgICAgICAgICBmaQ0KICAgICAgICAgIGdyZXAgLUUgJ15DT05GSUdfVEFSR0VUX0RFVklDRV8uKj15JCcgLmNvbmZpZyB8IGhlYWQgLTQwIHx8IHRydWUNCiAgICAgICAgICAjIOengeacieacuuWei++8muS7juWFtiBjb25maWcuZnJhZ21lbnQg6YCQ6aG55qCh6aqMIFdpRmkg5YyF77yI5L+d6K+B572R57uc6YeM5pyJ5peg57q/77yJDQogICAgICAgICAgaWYgWyAtbiAiJHtWRU5ET1JfUEFDSzotfSIgXTsgdGhlbg0KICAgICAgICAgICAgYmFzaCBkZXZpY2VzL2NvbW1vbi92ZW5kb3ItcGFjay5zaCB3aWZpLWNoZWNrIC4gIiRWRU5ET1JfUEFDSyIgLmNvbmZpZw0KICAgICAgICAgIGZpDQogICAgICAgICAgYmFzaCBkZXZpY2VzL2NvbW1vbi96ZXJvLWNvbW1vbi5zaCB2ZXJpZnkgLmNvbmZpZw0KICAgICAgICAgIGlmIFsgIiR7QUlST0hBX1RVTkU6LWZhbHNlfSIgPSAidHJ1ZSIgXSAmJiBbIC1mICJkZXZpY2VzLyRUQVJHRVQvcHJpdmF0ZS90dW5lLnNoIiBdOyB0aGVuDQogICAgICAgICAgICBiYXNoICJkZXZpY2VzLyRUQVJHRVQvcHJpdmF0ZS90dW5lLnNoIiB2ZXJpZnkgLg0KICAgICAgICAgIGZpDQoNCiAgICAgIC0gbmFtZTog5LiL6L295bm257yW6K+R77yIY2NhY2hlIOWKoOmAn++8iQ0KICAgICAgICBydW46IHwNCiAgICAgICAgICBzZXQgLWUNCiAgICAgICAgICBta2RpciAtcCAiJENDQUNIRV9ESVIiDQogICAgICAgICAgbWFrZSAtaiIkKG5wcm9jKSIgZG93bmxvYWQgPCAvZGV2L251bGwgfHwgZWNobyAiOjp3YXJuaW5nOjrpg6jliIbkuIvovb3lpLHotKXvvIznvJbor5HpmLbmrrXph43or5UiDQogICAgICAgICAgZmluZCBkbCAtc2l6ZSAtMTAyNGMgLWV4ZWMgcm0gLWYge30gXDsgMj4vZGV2L251bGwgfHwgdHJ1ZQ0KICAgICAgICAgIHNldCAtbyBwaXBlZmFpbA0KICAgICAgICAgIGNjYWNoZSAteiAyPi9kZXYvbnVsbCB8fCB0cnVlDQogICAgICAgICAgIyDlhoXmoLjmlrDlop4gS2NvbmZpZyDnrKblj7fvvIjlpoIgQ1JZUFRPX1hUU19BRVNfU1lOQyAvIFJPQ0tDSElQX0RXX01JUElfRFNJMu+8ieWcqCBDSSDpnZ7kuqTkupINCiAgICAgICAgICAjIHN5bmNjb25maWcg5LiL6YGH5YiwIChORVcpIOaPkOekuuaXtuaXoCBzdGRpbiDovpPlhaXlr7zoh7TlpLHotKXvvIhyb2NrY2hpcC94ODYgcnVuIOWunua1i++8ieOAgg0KICAgICAgICAgICMg55SoIHByb2Nlc3Mgc3Vic3RpdHV0aW9uIOWWguaXoOmZkOepuuihjOiuqeaWsOespuWPt+WPluWGheaguOm7mOiupOWAvO+8m3Byb2Nlc3Mgc3Vic3RpdHV0aW9uIOmAgOWHuueggQ0KICAgICAgICAgICMg5LiN6L+b5YWlIHBpcGVsaW5l77yM5pWF5LiN5b2x5ZONIHBpcGVmYWlsIOWvuSBtYWtlIOWksei0peeahOato+ehruWIpOWumuOAgg0KICAgICAgICAgIGlmIG1ha2UgLWoiJChucHJvYykiIDwgPCh5ZXMgJycpIDI+JjEgfCB0ZWUgYnVpbGQubG9nOyB0aGVuDQogICAgICAgICAgICBlY2hvICJbb2tdIOe8luivkeaIkOWKnyINCiAgICAgICAgICBlbHNlDQogICAgICAgICAgICBmYWlsPSQoZ3JlcCAtb0UgJ0VSUk9SOiAocGFja2FnZXx0YXJnZXQpL1teIF0rIGZhaWxlZCB0byBidWlsZCcgYnVpbGQubG9nIHwgaGVhZCAtMSB8IGF3ayAne3ByaW50ICQyfScgfHwgdHJ1ZSkNCiAgICAgICAgICAgIGlmIFsgLW4gIiRmYWlsIiBdOyB0aGVuDQogICAgICAgICAgICAgIG1ha2UgLWoxIFY9cyAiJGZhaWwvY29tcGlsZSIgMj4mMSB8IHRhaWwgLTEyMCB8fCB0cnVlDQogICAgICAgICAgICAgIGVjaG8gIj09PT09IOWksei0peaooeWdlyAkZmFpbCDnmoQgaW5zdGFsbCDpmLbmrrXor6bnu4bml6Xlv5cgPT09PT0iDQogICAgICAgICAgICAgIG1ha2UgLWoxIFY9cyAiJGZhaWwvaW5zdGFsbCIgMj4mMSB8IHRhaWwgLTMwMCB8fCB0cnVlDQogICAgICAgICAgICBlbHNlDQogICAgICAgICAgICAgIG1ha2UgLWoxIFY9cyAyPiYxIHwgdGFpbCAtMzAwIHx8IHRydWUNCiAgICAgICAgICAgIGZpDQogICAgICAgICAgICBleGl0IDENCiAgICAgICAgICBmaQ0KICAgICAgICAgIGVjaG8gIj09PT09IGNjYWNoZSDnu5/orqEgPT09PT0iDQogICAgICAgICAgY2NhY2hlIC1zIDI+L2Rldi9udWxsIHx8IHRydWUNCg0KICAgICAgLSBuYW1lOiDmlLbpm4bkuqfnianlubbmoKHpqowgbWFuaWZlc3QNCiAgICAgICAgcnVuOiB8DQogICAgICAgICAgc2V0IC1lDQogICAgICAgICAgT1VUPSIkR0lUSFVCX1dPUktTUEFDRS9vdXQiDQogICAgICAgICAgbWtkaXIgLXAgIiRPVVQiDQogICAgICAgICAgIyDopobnm5blkITlubPlj7DplZzlg4/lkb3lkI3vvJouYmluIC8gLmJpbi5neiAvIC5pbWcuZ3ogLyAuaXRiIC8gZmFjdG9yeSAvIHNkY2FyZCAvIGVtbWMNCiAgICAgICAgICAjIG10NzYyMyB1bmllbGVjOiBzeXN1cGdyYWRlLml0YiArIGVtbWMuaW1nLmd677ybbGVnYWN5OiBzeXN1cGdyYWRlLmJpbi5neg0KICAgICAgICAgIGZpbmQgYmluL3RhcmdldHMgLXR5cGUgZiBcDQogICAgICAgICAgICBcKCAtbmFtZSAnKnN5c3VwZ3JhZGUqLmJpbicgLW8gLW5hbWUgJypzeXN1cGdyYWRlKi5iaW4uZ3onIFwNCiAgICAgICAgICAgICAgIC1vIC1uYW1lICcqc3lzdXBncmFkZSouaW1nLmd6JyAtbyAtbmFtZSAnKnN5c3VwZ3JhZGUqLml0YicgXA0KICAgICAgICAgICAgICAgLW8gLW5hbWUgJypmYWN0b3J5Ki5iaW4nIC1vIC1uYW1lICcqZmFjdG9yeSouaW1nLmd6JyBcDQogICAgICAgICAgICAgICAtbyAtbmFtZSAnKnNkY2FyZCouaW1nLmd6JyAtbyAtbmFtZSAnKmVtbWMqLmltZy5neicgXCkgXA0KICAgICAgICAgICAgISAtbmFtZSAnKi5qc29uJyAtZXhlYyBjcCAtZiB7fSAiJE9VVCIvIFw7DQogICAgICAgICAgc2hvcHQgLXMgbnVsbGdsb2INCiAgICAgICAgICBmaWxlcz0oIiRPVVQiLyopDQogICAgICAgICAgWyAiJHsjZmlsZXNbQF19IiAtZ3QgMCBdIHx8IHsgZWNobyAiOjplcnJvcjo65rKh5pyJ5Lqn5Ye65Zu65Lu2IjsgZXhpdCAxOyB9DQogICAgICAgICAgIyDlkIzkuIAgdGFyZ2V0IOS8muWQjOaXtuS6p+WHuiBzeXN1cGdyYWRlIOWujOaVtCBtYW5pZmVzdCDkuI4gcmVjb3ZlcnkvaW5pdHJhbWZzIOaegeeugCBtYW5pZmVzdO+8mw0KICAgICAgICAgICMg5LyY5YWI6YCJ5ZCrIGx1Y2ktdGhlbWUtYXJnb24g55qE6YKj5Lu977yM6YG/5YWNIGhlYWQgLTEg5Y+W5Yiw5p6B566AIG1hbmlmZXN0IOivr+aKpee8uuWMheOAgg0KICAgICAgICAgIEJJTj0iIg0KICAgICAgICAgIGZvciBkIGluICQoZmluZCBiaW4vdGFyZ2V0cyAtdHlwZSBmIC1uYW1lICcqLm1hbmlmZXN0JyAtcHJpbnRmICclaFxuJyAyPi9kZXYvbnVsbCB8IHNvcnQgLXUpOyBkbw0KICAgICAgICAgICAgaWYgZ3JlcCAtcWxzICdebHVjaS10aGVtZS1hcmdvbiAnICIkZCIvKi5tYW5pZmVzdCAyPi9kZXYvbnVsbDsgdGhlbiBCSU49IiRkIjsgYnJlYWs7IGZpDQogICAgICAgICAgICBbIC16ICIkQklOIiBdICYmIEJJTj0iJGQiDQogICAgICAgICAgZG9uZQ0KICAgICAgICAgIGlmIFsgLW4gIiRCSU4iIF07IHRoZW4NCiAgICAgICAgICAgIGJhc2ggZGV2aWNlcy9jb21tb24vemVyby1jb21tb24uc2ggdmVyaWZ5IC5jb25maWcgIiRCSU4iDQogICAgICAgICAgZmkNCiAgICAgICAgICAoY2QgIiRPVVQiICYmIHNoYTI1NnN1bSAuLyogPiBzaGEyNTZzdW1zLnR4dCkNCiAgICAgICAgICBscyAtbGggIiRPVVQiDQoNCiAgICAgIC0gbmFtZTog5LiK5Lyg5Lqn54mpDQogICAgICAgIHVzZXM6IGFjdGlvbnMvdXBsb2FkLWFydGlmYWN0QHY0DQogICAgICAgIHdpdGg6DQogICAgICAgICAgIyDlubbooYzlpJrmnLrlnovml7YgYXJ0aWZhY3Qg5b+F6aG75oyJ5py65Z6L6ZqU56a777yM5ZCm5YiZ5ZCM5ZCN5LiK5Lyg5Lya5Yay56qBDQogICAgICAgICAgbmFtZTogZmlybXdhcmUtJHt7IGVudi5UQVJHRVQgfX0tJHt7IGVudi5ERVZJQ0UgfHwgZW52LlJFTEVBU0VfU1VGRklYIHx8ICdhbGwnIH19DQogICAgICAgICAgcGF0aDogb3V0Lw0KICAgICAgICAgIHJldGVudGlvbi1kYXlzOiAxNA0KICAgICAgICAgIGlmLW5vLWZpbGVzLWZvdW5kOiBlcnJvcg0KDQogIHJlbGVhc2U6DQogICAgbmVlZHM6IGJ1aWxkDQogICAgaWY6ICR7eyBpbnB1dHMubWFrZV9yZWxlYXNlIH19DQogICAgcnVucy1vbjogdWJ1bnR1LTI0LjA0DQogICAgc3RlcHM6DQogICAgICAtIG5hbWU6IOS4i+i9veS6p+eJqQ0KICAgICAgICB1c2VzOiBhY3Rpb25zL2Rvd25sb2FkLWFydGlmYWN0QHY0DQogICAgICAgIHdpdGg6DQogICAgICAgICAgbmFtZTogZmlybXdhcmUtJHt7IGVudi5UQVJHRVQgfX0tJHt7IGVudi5ERVZJQ0UgfHwgZW52LlJFTEVBU0VfU1VGRklYIHx8ICdhbGwnIH19DQogICAgICAgICAgcGF0aDogcmVsDQogICAgICAtIG5hbWU6IOe7n+S4gOWbuuS7tuaWh+S7tuWQje+8iEdsb3dydC0yNS4xMi3orr7lpIct5pel5pyf77yJDQogICAgICAgIHJ1bjogfA0KICAgICAgICAgIERBVEU9JChUWj1Bc2lhL1NoYW5naGFpIGRhdGUgKyVZJW0lZCkNCiAgICAgICAgICBEPXJlbA0KICAgICAgICAgIHB5dGhvbjMgLSAiJERBVEUiICIkVEFSR0VUIiAiJEQiIDw8J1BZRU9GJw0KICAgICAgICAgIGltcG9ydCBvcywgcmUsIHN5cw0KICAgICAgICAgIFZFUlNJT049JzI1LjEyJzsgUFJFRklYPWYnR2xvd3J0LXtWRVJTSU9OfS0nDQogICAgICAgICAgZGF0ZT1zeXMuYXJndlsxXTsgZGVmYXVsdF9kZXY9c3lzLmFyZ3ZbMl07IGQ9c3lzLmFyZ3ZbM10NCiAgICAgICAgICBUWVBFUz0oJ3NxdWFzaGZzLXN5c3VwZ3JhZGUnLCdzcXVhc2hmcy1mYWN0b3J5JywnaW5pdHJhbWZzLWtlcm5lbCcsJ2luaXRyYW1mcycsJ3N5c3VwZ3JhZGUnLCdmYWN0b3J5Jywna2VybmVsJywncm9vdGZzJywnc2RjYXJkJywnZW1tYycsJ3NxdWFzaGZzJywndWJpJywndHJ4JywnY2hrJywnc3RvY2snLCd1Ym9vdG1vZCcpDQogICAgICAgICAgRVhUUz0oJy5iaW4nLCcuaXRiJywnLmltZycsJy5neicsJy51YmknLCcudGFyJywnLnZtZGsnLCcuemlwJywnLnRyeCcsJy5jaGsnKQ0KICAgICAgICAgIGRlZiBrZWVwKG4pOiByZXR1cm4gYm9vbChyZS5zZWFyY2gocicoXnNoYTI1NnN1bXN8YnVpbGRpbmZvJHxcLm1hbmlmZXN0JHxwcm9maWxlc1wuanNvbiR8XnBhY2thZ2VzKScsbikpDQogICAgICAgICAgZm9yIG4gaW4gc29ydGVkKG9zLmxpc3RkaXIoZCkpOg0KICAgICAgICAgICAgICBzcmM9b3MucGF0aC5qb2luKGQsbikNCiAgICAgICAgICAgICAgaWYgbm90IG9zLnBhdGguaXNmaWxlKHNyYykgb3Igbi5zdGFydHN3aXRoKFBSRUZJWCkgb3Iga2VlcChuKTogY29udGludWUNCiAgICAgICAgICAgICAgc3RlbSxleHQ9b3MucGF0aC5zcGxpdGV4dChuKTsgY29tcG91bmQ9RmFsc2UNCiAgICAgICAgICAgICAgaWYgc3RlbS5sb3dlcigpLmVuZHN3aXRoKCgnLmltZycsJy5iaW4nLCcuaXRiJywnLnRhcicsJy52bWRrJykpIGFuZCBleHQubG93ZXIoKSBpbiAoJy5neicsJy54eicsJy56c3QnLCcuYnoyJyk6DQogICAgICAgICAgICAgICAgICBiYXNlLHNlY29uZD1vcy5wYXRoLnNwbGl0ZXh0KHN0ZW0pOyBzdGVtLGV4dD1iYXNlLHNlY29uZCtleHQ7IGNvbXBvdW5kPVRydWUNCiAgICAgICAgICAgICAgaWYgZXh0Lmxvd2VyKCkgbm90IGluIEVYVFMgYW5kIG5vdCBjb21wb3VuZDogY29udGludWUNCiAgICAgICAgICAgICAgcz1yZS5zdWIocideKD86b3BlbndydHxnbG93cnR8aW1tb3J0YWx3cnR8a3dydHxsZWRlfHplcm93cnR8aXN0b3Jlb3MpLScsJycsc3RlbSxmbGFncz1yZS5JKQ0KICAgICAgICAgICAgICBzPXJlLnN1YihyJ15bMC05XVswLTkuXSstc25hcHNob3QtclswLTldKy1bMC05YS1mXXs3LH0tJywgJycsIHMsIGZsYWdzPXJlLkkpDQogICAgICAgICAgICAgIHM9cmUuc3ViKHInXig/Om1lZGlhdGVrfHJhbWlwc3xxdWFsY29tbWF4fHF1YWxjb21tYmV8aXBxODA2eHxhdGg3OXxhcm1zcnxhbWxvZ2ljfHJvY2tjaGlwfHN1bnhpfG12ZWJ1fGFpcm9oYXx4ODYpWy1fXVtcdy1dKj8tJywnJyxzLGZsYWdzPXJlLkkpDQogICAgICAgICAgICAgIGZ3dHlwZT0nJzsgZGV2PXMNCiAgICAgICAgICAgICAgZm9yIHQgaW4gc29ydGVkKFRZUEVTLGtleT1sZW4scmV2ZXJzZT1UcnVlKToNCiAgICAgICAgICAgICAgICAgIGlmIHMuZW5kc3dpdGgoJy0nK3QpOiBmd3R5cGU9dDsgZGV2PXNbOi0obGVuKHQpKzEpXTsgYnJlYWsNCiAgICAgICAgICAgICAgZGV2PXJlLnN1YihyJ1teXHcuLV0nLCdfJyxkZXYgb3IgZGVmYXVsdF9kZXYpDQogICAgICAgICAgICAgIG5ldz1mJ3tQUkVGSVh9e2Rldn0te2RhdGV9JysoZicte2Z3dHlwZX0nIGlmIGZ3dHlwZSBlbHNlICcnKStleHQNCiAgICAgICAgICAgICAgaWYgbmV3IT1uOg0KICAgICAgICAgICAgICAgICAgZHN0PW9zLnBhdGguam9pbihkLG5ldykNCiAgICAgICAgICAgICAgICAgIGlmIG9zLnBhdGguZXhpc3RzKGRzdCk6IG9zLnJlbW92ZShkc3QpDQogICAgICAgICAgICAgICAgICBvcy5yZW5hbWUoc3JjLGRzdCk7IHByaW50KCdSRU5BTUUnLG4sJy0+JyxuZXcpDQogICAgICAgICAgUFlFT0YNCiAgICAgIC0gbmFtZTog5Y+R5biDIFJlbGVhc2UNCiAgICAgICAgZW52Og0KICAgICAgICAgIEdIX1RPS0VOOiAke3sgc2VjcmV0cy5HSVRIVUJfVE9LRU4gfX0NCiAgICAgICAgcnVuOiB8DQogICAgICAgICAgc2V0IC1lDQogICAgICAgICAgREFURT0kKFRaPUFzaWEvU2hhbmdoYWkgZGF0ZSArJVklbSVkKQ0KICAgICAgICAgICMg5LiA5LiqIHltbCDlr7nlupTkuIDkuKogUmVsZWFzZe+8mg0KICAgICAgICAgICMgICDmmL7lvI8gcmVsZWFzZV90YWcgPiByZWxlYXNlX3N1ZmZpeO+8iOWOu+aOiSAtZ04g5YiG57uE5ZCO57yA77yJPiB0YXJnZXQNCiAgICAgICAgICAjIOWkmuacuuWeiy/liIbnu4Qgam9iIOS4iuS8oOWIsOWQjOS4gCB0YWfvvIzpnaDlpI3nlKggKyAtLWNsb2JiZXIg5rGH5oC777yM5LiN5YaN5LiA5py65Z6L5LiAIFJlbGVhc2XjgIINCiAgICAgICAgICBERVZfTkFNRT0iJHtSRUxFQVNFX1RBRzotJHtSRUxFQVNFX1NVRkZJWDotJFRBUkdFVH19Ig0KICAgICAgICAgICMg5Y675o6J5YiG57uE5ZCO57yAIC1nTu+8iOWmgiBtZWRpYXRla19maWxvZ2ljX210Nzk4MS1nMyAtPiBtZWRpYXRla19maWxvZ2ljX210Nzk4Me+8iQ0KICAgICAgICAgIERFVl9OQU1FPSIkKGVjaG8gIiRERVZfTkFNRSIgfCBzZWQgLUUgJ3MvLWdbMC05XSskLy8nKSINCiAgICAgICAgICBUQUc9IiR7VEFHX1BSRUZJWH0tJHtERVZfTkFNRX0tJERBVEUiDQogICAgICAgICAgew0KICAgICAgICAgICAgZWNobyAiIyMjIEdsb3dydCDmnLrlnovvvJoke0RFVl9OQU1FfSINCiAgICAgICAgICAgIGVjaG8gIi0g5Li76aKY77yaYXJnb24gKyDoh6rlrprkuYnnmbvlvZXog4zmma8iDQogICAgICAgICAgICBlY2hvICItIFdlYu+8mkx1Q0kgKyDkuK3mlocgKyBxdWlja3N0YXJ0IOmmlumhte+8iOWGhee9riBpU3RvcmUg5YWl5Y+j77yJIg0KICAgICAgICAgICAgZWNobyAiLSDova/ku7bkuK3lv4PvvJo+PTEyOE0g6Zeq5a2Y5py65Z6L5rOo5YWlIGlTdG9yZSAvIHRhc2tkIC8gbmdpbngiDQogICAgICAgICAgICBlY2hvICItIOWMheagvOW8j++8mklQSy9vcGtn77yI5pegIGFwa++8iSINCiAgICAgICAgICAgIGVjaG8gIi0g57yT5a2Y77yaY2NhY2hl77yIYXJnb24vcXVpY2tzdGFydC9pU3RvcmUvbmdpbngvdGFza2Qg562J5YyF5Yqg6YCf77yJIg0KICAgICAgICAgICAgZWNobyAiLSDov5DooYzvvJoke3sgZ2l0aHViLnNlcnZlcl91cmwgfX0vJHt7IGdpdGh1Yi5yZXBvc2l0b3J5IH19L2FjdGlvbnMvcnVucy8ke3sgZ2l0aHViLnJ1bl9pZCB9fSINCiAgICAgICAgICB9ID4gbm90ZXMubWQNCiAgICAgICAgICAjIOWkmuS4quW5tuihjCBqb2Ig5ZCM5pe2IGNyZWF0ZSDlkIzkuIAgdGFnIOS8muernuaAge+8muWKoCAzIOasoemHjeivlSArIHZpZXcg5aSN5p+lDQogICAgICAgICAgY3JlYXRlZD0wDQogICAgICAgICAgZm9yIGkgaW4gMSAyIDMgNCA1OyBkbw0KICAgICAgICAgICAgaWYgZ2ggcmVsZWFzZSB2aWV3ICIkVEFHIiAtLXJlcG8gIiRHSVRIVUJfUkVQT1NJVE9SWSIgPi9kZXYvbnVsbCAyPiYxOyB0aGVuIGNyZWF0ZWQ9MTsgYnJlYWs7IGZpDQogICAgICAgICAgICBpZiBnaCByZWxlYXNlIGNyZWF0ZSAiJFRBRyIgLS1yZXBvICIkR0lUSFVCX1JFUE9TSVRPUlkiIFwNCiAgICAgICAgICAgICAgICAgLS10aXRsZSAiJHtUQUdfUFJFRklYfS0ke0RFVl9OQU1FfS0kREFURSIgLS1ub3Rlcy1maWxlIG5vdGVzLm1kID4vZGV2L251bGwgMj4mMTsgdGhlbiBjcmVhdGVkPTE7IGJyZWFrOyBmaQ0KICAgICAgICAgICAgc2xlZXAgJCgoaSozKSkNCiAgICAgICAgICBkb25lDQogICAgICAgICAgWyAiJGNyZWF0ZWQiIC1lcSAxIF0gfHwgeyBlY2hvICI6OmVycm9yOjpSZWxlYXNlIOWIm+W7uuWksei0pSAkVEFHIjsgZXhpdCAxOyB9DQogICAgICAgICAgb2s9MA0KICAgICAgICAgIGZvciBpIGluIDEgMiAzIDQgNTsgZG8NCiAgICAgICAgICAgIGlmIGdoIHJlbGVhc2UgdXBsb2FkICIkVEFHIiByZWwvKiAtLXJlcG8gIiRHSVRIVUJfUkVQT1NJVE9SWSIgLS1jbG9iYmVyOyB0aGVuIG9rPTE7IGJyZWFrOyBmaQ0KICAgICAgICAgICAgc2xlZXAgMTANCiAgICAgICAgICBkb25lDQogICAgICAgICAgWyAiJG9rIiAtZXEgMSBdIHx8IHsgZWNobyAiOjplcnJvcjo6UmVsZWFzZSDkuIrkvKDlpLHotKUiOyBleGl0IDE7IH0NCg0K
+name: 🛠️ Glowrt 通用构建 (workflow_call)
+
+# 单一可信构建入口：devices/<target> 驱动机型配方，
+# devices/common/zero-common.sh 统一注入 argon+登录背景 / LuCI / 中文 /
+# quickstart 首页 / iStore(>=128M) / 强制 IPK(无 apk) / 品牌 Glowrt。
+# 9 个中文/主题/软件中心包通过 ccache 复用编译缓存加速。
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: devices/ 下的机型目录名
+        required: true
+        type: string
+      make_release:
+        description: 是否发布 Release
+        required: false
+        default: true
+        type: boolean
+      tag_prefix:
+        description: Release 标签前缀
+        required: false
+        default: Glowrt-25.12
+        type: string
+      release_tag:
+        description: Release 统一标签后缀（一个 yml 一个 Release）。留空则自动用 target 作后缀；多 target matrix 的 yml 需显式填写以避免一 yml 拆成多个 Release
+        required: false
+        default: ''
+        type: string
+      vendor_pack:
+        description: 私有设备包 slug（selef/<slug>），留空表示普通机型
+        required: false
+        default: ''
+        type: string
+      vendor_patch_level:
+        description: 私有 kernel patch 注入级别 none|minimal|all
+        required: false
+        default: 'none'
+        type: string
+      airoha_tune:
+        description: 是否注入 Airoha AN758x 私有性能调优（仅 airoha 机型开启，其他机型保持 false）
+        required: false
+        default: false
+        type: boolean
+      device:
+        description: 单机型符号（可选，只编译该机型；留空=编译配方全部机型）
+        required: false
+        default: ''
+        type: string
+      device_group:
+        description: 机型分组索引（0 起；与 device_group_total 配合把配方机型轮询分成多组并行）
+        required: false
+        default: ''
+        type: string
+      device_group_total:
+        description: 机型分组总数（组数=并行 job 数）
+        required: false
+        default: ''
+        type: string
+      release_suffix:
+        description: Release 标签后缀（可选，单机型独立 yml 用来区分 tag）
+        required: false
+        default: ''
+        type: string
+      cache_key:
+        description: ccache 缓存分组键（并行多机型时按机型隔离缓存）
+        required: false
+        default: ''
+        type: string
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 机型目录（devices/ 下）
+        required: true
+        type: string
+      make_release:
+        description: 是否发布 Release
+        required: false
+        default: true
+        type: boolean
+      device:
+        description: 单机型符号（可选）
+        required: false
+        default: ''
+        type: string
+      device_group:
+        description: 机型分组索引（0 起）
+        required: false
+        default: ''
+        type: string
+      device_group_total:
+        description: 机型分组总数
+        required: false
+        default: ''
+        type: string
+      release_suffix:
+        description: Release 标签后缀（可选）
+        required: false
+        default: ''
+        type: string
+      cache_key:
+        description: ccache 缓存分组键（可选）
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  # 同一 target 的不同 device 必须并行，因此把 device 放进 group；
+  # 同 target + 同 device 仍排队，避免同一机型重复构建互相覆盖产物。
+  group: glowrt-build-${{ inputs.target || github.run_id }}-${{ inputs.device || inputs.device_group || 'all' }}
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Shanghai
+  TARGET: ${{ inputs.target }}
+  VENDOR_PACK: ${{ inputs.vendor_pack || '' }}
+  VENDOR_PATCH_LEVEL: ${{ inputs.vendor_patch_level || 'none' }}
+  AIROHA_TUNE: ${{ inputs.airoha_tune == true }}
+  TAG_PREFIX: ${{ inputs.tag_prefix || 'Glowrt-25.12' }}
+  RELEASE_TAG: ${{ inputs.release_tag || '' }}
+  DEVICE: ${{ inputs.device || '' }}
+  DEVICE_GROUP: ${{ inputs.device_group || '' }}
+  DEVICE_GROUP_TOTAL: ${{ inputs.device_group_total || '' }}
+  RELEASE_SUFFIX: ${{ inputs.release_suffix || '' }}
+  CACHE_KEY: ${{ inputs.cache_key || inputs.release_suffix || inputs.device || 'all' }}
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 8G
+  CCACHE_COMPRESS: "true"
+  CCACHE_NOHASHDIR: "true"
+  CCACHE_COMPILERCHECK: content
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: 检出 Glowrt 源码（含 devices/ 配方）
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 释放磁盘空间
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache /usr/local/share/boost \
+                      /usr/local/lib/node_modules /usr/lib/jvm \
+                      /usr/share/swift /usr/share/miniconda /usr/share/rust \
+                      /usr/share/kotlinc /usr/share/gradle-* /opt/az 2>/dev/null || true
+          sudo systemctl stop docker docker.socket 2>/dev/null || true
+          sudo rm -rf /var/lib/docker /var/lib/containerd 2>/dev/null || true
+          sudo apt-get clean
+          df -hT
+
+      - name: 安装编译依赖
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential clang flex bison g++ gawk \
+            gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
+            libelf-dev python3-dev python3-setuptools rsync unzip zlib1g-dev \
+            file wget ccache zstd swig time xsltproc subversion bc patch bzip2 \
+            libtool-bin pkg-config autoconf automake
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+
+      - name: 恢复 ccache（按机型隔离，9 个主题/软件中心包随全量编译复用缓存）
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-Glowrt-${{ env.TARGET }}-${{ env.CACHE_KEY }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-Glowrt-${{ env.TARGET }}-${{ env.CACHE_KEY }}-
+            ccache-Glowrt-${{ env.TARGET }}-
+            ccache-Glowrt-
+          save-always: true
+
+      - name: 校验机型配方
+        run: |
+          set -e
+          [ -d "devices/$TARGET" ] || { echo "::error::devices/$TARGET 不存在"; exit 1; }
+          [ -f "devices/common/zero-common.sh" ] || { echo "::error::zero-common.sh 缺失"; exit 1; }
+          echo "机型: devices/$TARGET"
+          echo "源码 commit: $(git rev-parse HEAD)"
+
+      - name: 应用机型 diy / 补丁
+        run: |
+          set -euo pipefail
+          git_clone_path() {
+            trap 'rm -rf "$tmpdir"' EXIT
+            branch="$1" rurl="$2" mv="$3"
+            [[ "$mv" != "mv" ]] && shift 2 || shift 3
+            rootdir="$PWD"
+            tmpdir="$(mktemp -d)" || exit 1
+            git clone -q -b "$branch" --depth 1 --filter=blob:none --sparse "$rurl" "$tmpdir"
+            (cd "$tmpdir" && git sparse-checkout init --cone && git sparse-checkout set "$@")
+            if [[ "$mv" != "mv" ]]; then cp -rn "$tmpdir"/* "$rootdir"/; else mv -n "$tmpdir"/* "$rootdir"/; fi
+            cd "$rootdir"
+          }
+          export -f git_clone_path
+          export REPO_TOKEN="${{ secrets.GITHUB_TOKEN }}"
+
+          if [ -d "devices/$TARGET/diy" ]; then
+            cp -a "devices/$TARGET/diy/." ./
+            echo "[ok] 已覆盖 devices/$TARGET/diy/"
+          fi
+          if [ -f "devices/$TARGET/diy.sh" ]; then
+            bash "devices/$TARGET/diy.sh"
+          fi
+          # Airoha AN758x 私有性能调优（补丁段）：仅 airoha_tune=true 的机型调用，
+          # 独立目录 devices/<target>/private/，带 fork 兼容探测与幂等，不影响其他 target。
+          if [ "${AIROHA_TUNE:-false}" = "true" ] && [ -f "devices/$TARGET/private/tune.sh" ]; then
+            bash "devices/$TARGET/private/tune.sh" patches . || echo "::warning::airoha-tune 补丁注入异常，继续（调优非必需）"
+          fi
+          mkdir -p "devices/$TARGET/patches"
+          find "devices/$TARGET/patches" -maxdepth 1 -type f -name '*.revert.patch' -print0 2>/dev/null \
+            | sort -z | xargs -0 -r -n1 patch -d . -R --no-backup-if-mismatch -p1 -F 1 || true
+          find "devices/$TARGET/patches" -maxdepth 1 -type f -name '*.patch' \
+            ! -name '*.revert.patch' ! -name '*.bin.patch' -print0 2>/dev/null \
+            | sort -z | xargs -0 -r -n1 patch -d . --no-backup-if-mismatch -p1 -F 1 || true
+
+          # 私有设备包注入（Kwrt/lede selef）：仅 vendor_* 配方需要
+          if [ -n "${VENDOR_PACK:-}" ]; then
+            bash devices/common/vendor-pack.sh inject . "$VENDOR_PACK" "${VENDOR_PATCH_LEVEL:-none}"
+            echo "[ok] 私有设备包 $VENDOR_PACK 已注入"
+          fi
+
+      - name: 更新 feeds（带重试）
+        run: |
+          set -o pipefail
+          for i in 1 2 3; do
+            if ./scripts/feeds update -a && ./scripts/feeds install -a; then echo "[ok] feeds 完成"; exit 0; fi
+            echo "::warning::feeds 第 $i 次失败"; rm -rf feeds; sleep 15
+          done
+          echo "::error::feeds update/install 连续失败"; exit 1
+
+      - name: 生成 .config（argon+背景/LuCI/中文/quickstart/IPK）
+        run: |
+          set -euo pipefail
+          cat devices/common/.config "devices/$TARGET/.config" > .config
+          echo >> .config
+          bash devices/common/zero-common.sh prepare
+          bash devices/common/zero-common.sh config .config
+          # Airoha 私有调优：zero-common config 之后铺 files overlay（避免被通用配置覆盖），
+          # 并并入性能软件包 fragment（单机型过滤只处理 TARGET_DEVICE 符号，不影响这些包）。
+          if [ "${AIROHA_TUNE:-false}" = "true" ] && [ -f "devices/$TARGET/private/tune.sh" ]; then
+            bash "devices/$TARGET/private/tune.sh" files . || echo "::warning::airoha-tune files 异常"
+            if [ -f "devices/$TARGET/private/packages.fragment" ]; then
+              cat "devices/$TARGET/private/packages.fragment" >> .config
+              echo "[ok] 已并入 Airoha 性能软件包 fragment"
+            fi
+          fi
+          rm -f tmp/.packageinfo tmp/.config-package.in
+          make defconfig
+          bash devices/common/zero-common.sh force .config
+          # 单机型独立入口：只保留指定 target device，其余显式置为 not set
+          if [ -n "${DEVICE:-}" ]; then
+            # device 符号前缀随平台变化（mediatek_filogic / mediatek_mt7623 / ipq806x_generic / armsr_armv8 ...），
+            # 必须从 .config 动态解析该机型对应的完整符号，不能硬编码 mediatek_filogic。
+            sym=$(grep -E '^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_' .config | grep -F -m1 "_DEVICE_${DEVICE}=y" || true)
+            [ -n "$sym" ] || { echo "::error::单机型 DEVICE_${DEVICE}=y 未在 .config 中，检查配方是否匹配"; exit 1; }
+            awk -v keep="$sym" '
+              /^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_[^=]+=y$/ {
+                if ($0 == keep) { print; next }
+                print "# " substr($0, 1, index($0, "=") - 1) " is not set"; next
+              }
+              { print }
+            ' .config > .config.single && mv .config.single .config
+            make defconfig
+            bash devices/common/zero-common.sh force .config
+            echo "[ok] 仅保留机型: $sym"
+          fi
+          echo "===== 目标机型 ====="
+          # 机型组并行：ALL_PROFILES 配方在上方 defconfig 后把全部机型展开为 =y。
+          # 这里按组索引轮询分配机型，关闭 ALL_PROFILES 后只保留本组机型，再 defconfig。
+          # 伪机型（*-migration / *-common / *_base 模板）defconfig 后通常为 =n，天然不会进入列表。
+          if [ -n "${DEVICE_GROUP:-}" ]; then
+            mapfile -t _all < <(grep -E '^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_[^=]+=y$' .config | sort)
+            [ "${#_all[@]}" -gt 0 ] || { echo "::error::机型组展开后无任何 =y 机型，检查配方/ALL_PROFILES"; exit 1; }
+            _total=${DEVICE_GROUP_TOTAL:-1}; _gi=${DEVICE_GROUP:-0}
+            _keeps=""
+            for ((i=_gi; i<${#_all[@]}; i+=_total)); do
+              _keeps="$_keeps ${_all[$i]}"
+            done
+            [ -n "$_keeps" ] || { echo "::error::机型组 $_gi/$_total 无匹配机型"; exit 1; }
+            sed -i 's/^CONFIG_TARGET_ALL_PROFILES=y$/# CONFIG_TARGET_ALL_PROFILES is not set/' .config
+            awk -v keeps="$_keeps" 'BEGIN { n=split(keeps,a," "); for(i=1;i<=n;i++) keep[a[i]]=1 }
+              /^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_[^=]+=y$/ {
+                if ($0 in keep) { print; next }
+                print "# " substr($0, 1, index($0, "=") - 1) " is not set"; next
+              }
+              { print }
+            ' .config > .config.group && mv .config.group .config
+            make defconfig
+            bash devices/common/zero-common.sh force .config
+            echo "[ok] 机型组 $_gi/$_total 共 $(echo $_keeps | wc -w) 台: $_keeps"
+          fi
+          grep -E '^CONFIG_TARGET_DEVICE_.*=y$' .config | head -40 || true
+          # 私有机型：从其 config.fragment 逐项校验 WiFi 包（保证网络里有无线）
+          if [ -n "${VENDOR_PACK:-}" ]; then
+            bash devices/common/vendor-pack.sh wifi-check . "$VENDOR_PACK" .config
+          fi
+          bash devices/common/zero-common.sh verify .config
+          if [ "${AIROHA_TUNE:-false}" = "true" ] && [ -f "devices/$TARGET/private/tune.sh" ]; then
+            bash "devices/$TARGET/private/tune.sh" verify .
+          fi
+
+      - name: 下载并编译（ccache 加速）
+        run: |
+          set -e
+          mkdir -p "$CCACHE_DIR"
+          make -j"$(nproc)" download < /dev/null || echo "::warning::部分下载失败，编译阶段重试"
+          find dl -size -1024c -exec rm -f {} \; 2>/dev/null || true
+          set -o pipefail
+          ccache -z 2>/dev/null || true
+          # 内核新增 Kconfig 符号（如 CRYPTO_XTS_AES_SYNC / ROCKCHIP_DW_MIPI_DSI2）在 CI 非交互
+          # syncconfig 下遇到 (NEW) 提示时无 stdin 输入导致失败（rockchip/x86 run 实测）。
+          # 用 process substitution 喂无限空行让新符号取内核默认值；process substitution 退出码
+          # 不进入 pipeline，故不影响 pipefail 对 make 失败的正确判定。
+          if make -j"$(nproc)" < <(yes '') 2>&1 | tee build.log; then
+            echo "[ok] 编译成功"
+          else
+            fail=$(grep -oE 'ERROR: (package|target)/[^ ]+ failed to build' build.log | head -1 | awk '{print $2}' || true)
+            if [ -n "$fail" ]; then
+              make -j1 V=s "$fail/compile" 2>&1 | tail -120 || true
+              echo "===== 失败模块 $fail 的 install 阶段详细日志 ====="
+              make -j1 V=s "$fail/install" 2>&1 | tail -300 || true
+            else
+              make -j1 V=s 2>&1 | tail -300 || true
+            fi
+            exit 1
+          fi
+          echo "===== ccache 统计 ====="
+          ccache -s 2>/dev/null || true
+
+      - name: 收集产物并校验 manifest
+        run: |
+          set -e
+          OUT="$GITHUB_WORKSPACE/out"
+          mkdir -p "$OUT"
+          # 覆盖各平台镜像命名：.bin / .bin.gz / .img.gz / .itb / factory / sdcard / emmc
+          # mt7623 unielec: sysupgrade.itb + emmc.img.gz；legacy: sysupgrade.bin.gz
+          find bin/targets -type f \
+            \( -name '*sysupgrade*.bin' -o -name '*sysupgrade*.bin.gz' \
+               -o -name '*sysupgrade*.img.gz' -o -name '*sysupgrade*.itb' \
+               -o -name '*factory*.bin' -o -name '*factory*.img.gz' \
+               -o -name '*sdcard*.img.gz' -o -name '*emmc*.img.gz' \) \
+            ! -name '*.json' -exec cp -f {} "$OUT"/ \;
+          shopt -s nullglob
+          files=("$OUT"/*)
+          [ "${#files[@]}" -gt 0 ] || { echo "::error::没有产出固件"; exit 1; }
+          # 同一 target 会同时产出 sysupgrade 完整 manifest 与 recovery/initramfs 极简 manifest；
+          # 优先选含 luci-theme-argon 的那份，避免 head -1 取到极简 manifest 误报缺包。
+          BIN=""
+          for d in $(find bin/targets -type f -name '*.manifest' -printf '%h\n' 2>/dev/null | sort -u); do
+            if grep -qls '^luci-theme-argon ' "$d"/*.manifest 2>/dev/null; then BIN="$d"; break; fi
+            [ -z "$BIN" ] && BIN="$d"
+          done
+          if [ -n "$BIN" ]; then
+            bash devices/common/zero-common.sh verify .config "$BIN"
+          fi
+          (cd "$OUT" && sha256sum ./* > sha256sums.txt)
+          ls -lh "$OUT"
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          # 并行多机型时 artifact 必须按机型隔离，否则同名上传会冲突
+          name: firmware-${{ env.TARGET }}-${{ env.DEVICE || env.RELEASE_SUFFIX || 'all' }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: ${{ inputs.make_release }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 下载产物
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-${{ env.TARGET }}-${{ env.DEVICE || env.RELEASE_SUFFIX || 'all' }}
+          path: rel
+      - name: 统一固件文件名（Glowrt-25.12-设备-日期）
+        run: |
+          DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          D=rel
+          python3 - "$DATE" "$TARGET" "$D" <<'PYEOF'
+          import os, re, sys
+          VERSION='25.12'; PREFIX=f'Glowrt-{VERSION}-'
+          date=sys.argv[1]; default_dev=sys.argv[2]; d=sys.argv[3]
+          TYPES=('squashfs-sysupgrade','squashfs-factory','initramfs-kernel','initramfs','sysupgrade','factory','kernel','rootfs','sdcard','emmc','squashfs','ubi','trx','chk','stock','ubootmod')
+          EXTS=('.bin','.itb','.img','.gz','.ubi','.tar','.vmdk','.zip','.trx','.chk')
+          def keep(n): return bool(re.search(r'(^sha256sums|buildinfo$|\.manifest$|profiles\.json$|^packages)',n))
+          for n in sorted(os.listdir(d)):
+              src=os.path.join(d,n)
+              if not os.path.isfile(src) or n.startswith(PREFIX) or keep(n): continue
+              stem,ext=os.path.splitext(n); compound=False
+              if stem.lower().endswith(('.img','.bin','.itb','.tar','.vmdk')) and ext.lower() in ('.gz','.xz','.zst','.bz2'):
+                  base,second=os.path.splitext(stem); stem,ext=base,second+ext; compound=True
+              if ext.lower() not in EXTS and not compound: continue
+              s=re.sub(r'^(?:openwrt|glowrt|immortalwrt|kwrt|lede|zerowrt|istoreos)-','',stem,flags=re.I)
+              s=re.sub(r'^[0-9][0-9.]+-snapshot-r[0-9]+-[0-9a-f]{7,}-', '', s, flags=re.I)
+              s=re.sub(r'^(?:mediatek|ramips|qualcommax|qualcommbe|ipq806x|ath79|armsr|amlogic|rockchip|sunxi|mvebu|airoha|x86)[-_][\w-]*?-','',s,flags=re.I)
+              fwtype=''; dev=s
+              for t in sorted(TYPES,key=len,reverse=True):
+                  if s.endswith('-'+t): fwtype=t; dev=s[:-(len(t)+1)]; break
+              dev=re.sub(r'[^\w.-]','_',dev or default_dev)
+              new=f'{PREFIX}{dev}-{date}'+(f'-{fwtype}' if fwtype else '')+ext
+              if new!=n:
+                  dst=os.path.join(d,new)
+                  if os.path.exists(dst): os.remove(dst)
+                  os.rename(src,dst); print('RENAME',n,'->',new)
+          PYEOF
+      - name: 发布 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          # 一个 yml 对应一个 Release：
+          #   显式 release_tag > release_suffix（去掉 -gN 分组后缀）> target
+          # 多机型/分组 job 上传到同一 tag，靠复用 + --clobber 汇总，不再一机型一 Release。
+          DEV_NAME="${RELEASE_TAG:-${RELEASE_SUFFIX:-$TARGET}}"
+          # 去掉分组后缀 -gN（如 mediatek_filogic_mt7981-g3 -> mediatek_filogic_mt7981）
+          DEV_NAME="$(echo "$DEV_NAME" | sed -E 's/-g[0-9]+$//')"
+          TAG="${TAG_PREFIX}-${DEV_NAME}-$DATE"
+          {
+            echo "### Glowrt 机型：${DEV_NAME}"
+            echo "- 主题：argon + 自定义登录背景"
+            echo "- Web：LuCI + 中文 + quickstart 首页（内置 iStore 入口）"
+            echo "- 软件中心：>=128M 闪存机型注入 iStore / taskd / nginx"
+            echo "- 包格式：IPK/opkg（无 apk）"
+            echo "- 缓存：ccache（argon/quickstart/iStore/nginx/taskd 等包加速）"
+            echo "- 运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > notes.md
+          # 多个并行 job 同时 create 同一 tag 会竞态：加 3 次重试 + view 复查
+          created=0
+          for i in 1 2 3 4 5; do
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then created=1; break; fi
+            if gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+                 --title "${TAG_PREFIX}-${DEV_NAME}-$DATE" --notes-file notes.md >/dev/null 2>&1; then created=1; break; fi
+            sleep $((i*3))
+          done
+          [ "$created" -eq 1 ] || { echo "::error::Release 创建失败 $TAG"; exit 1; }
+          ok=0
+          for i in 1 2 3 4 5; do
+            if gh release upload "$TAG" rel/* --repo "$GITHUB_REPOSITORY" --clobber; then ok=1; break; fi
+            sleep 10
+          done
+          [ "$ok" -eq 1 ] || { echo "::error::Release 上传失败"; exit 1; }
+
