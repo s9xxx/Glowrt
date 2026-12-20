@@ -335,9 +335,13 @@ jobs:
           set -e
           OUT="$GITHUB_WORKSPACE/out"
           mkdir -p "$OUT"
+          # 覆盖各平台镜像命名：.bin / .bin.gz / .img.gz / .itb / factory / sdcard / emmc
+          # mt7623 unielec: sysupgrade.itb + emmc.img.gz；legacy: sysupgrade.bin.gz
           find bin/targets -type f \
-            \( -name '*sysupgrade*.bin' -o -name '*sysupgrade*.img.gz' \
-               -o -name '*factory*.bin' -o -name '*sdcard*.img.gz' \) \
+            \( -name '*sysupgrade*.bin' -o -name '*sysupgrade*.bin.gz' \
+               -o -name '*sysupgrade*.img.gz' -o -name '*sysupgrade*.itb' \
+               -o -name '*factory*.bin' -o -name '*factory*.img.gz' \
+               -o -name '*sdcard*.img.gz' -o -name '*emmc*.img.gz' \) \
             ! -name '*.json' -exec cp -f {} "$OUT"/ \;
           shopt -s nullglob
           files=("$OUT"/*)
@@ -382,14 +386,14 @@ jobs:
           import os, re, sys
           VERSION='25.12'; PREFIX=f'Glowrt-{VERSION}-'
           date=sys.argv[1]; default_dev=sys.argv[2]; d=sys.argv[3]
-          TYPES=('squashfs-sysupgrade','squashfs-factory','initramfs-kernel','initramfs','sysupgrade','factory','kernel','rootfs','sdcard','squashfs','ubi','trx','chk','stock','ubootmod')
+          TYPES=('squashfs-sysupgrade','squashfs-factory','initramfs-kernel','initramfs','sysupgrade','factory','kernel','rootfs','sdcard','emmc','squashfs','ubi','trx','chk','stock','ubootmod')
           EXTS=('.bin','.itb','.img','.gz','.ubi','.tar','.vmdk','.zip','.trx','.chk')
           def keep(n): return bool(re.search(r'(^sha256sums|buildinfo$|\.manifest$|profiles\.json$|^packages)',n))
           for n in sorted(os.listdir(d)):
               src=os.path.join(d,n)
               if not os.path.isfile(src) or n.startswith(PREFIX) or keep(n): continue
               stem,ext=os.path.splitext(n); compound=False
-              if stem.lower().endswith(('.img','.tar','.vmdk')) and ext.lower() in ('.gz','.xz','.zst','.bz2'):
+              if stem.lower().endswith(('.img','.bin','.itb','.tar','.vmdk')) and ext.lower() in ('.gz','.xz','.zst','.bz2'):
                   base,second=os.path.splitext(stem); stem,ext=base,second+ext; compound=True
               if ext.lower() not in EXTS and not compound: continue
               s=re.sub(r'^(?:openwrt|glowrt|immortalwrt|kwrt|lede|zerowrt|istoreos)-','',stem,flags=re.I)
