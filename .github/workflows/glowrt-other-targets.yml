@@ -30,7 +30,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: other_targets
-      release_tag: other_targets
       target: ${{ matrix.target }}
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
