@@ -38,7 +38,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       release_tag: mediatek_mt7629
-      release_tag: mediatek_mt7629
       target: mediatek_mt7629
       device: ${{ matrix.device }}
       cache_key: ${{ matrix.device }}
