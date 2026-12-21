@@ -7,6 +7,15 @@ rm -rf target/linux/generic target/linux/airoha package/kernel package/firmware 
 
 git_clone_path airoha-gemtek-xr1710g https://github.com/akorshun/openwrt target/linux/generic target/linux/airoha package/boot package/firmware package/kernel
 
+# 内核 6.18.64 引入 ARM64_MTE 新符号；非交互 syncconfig 遇到 (NEW) 提示会直接 Error 1。
+# 并行 make 会吞掉 (NEW) 输出，kernel-align 兜底解析不到，故在 clone 源码后直接固化到内核配置。
+# akorshun 分支 config-6.18 缺该符号，重跑会 rm -rf 重新 clone，必须写在这里才持久。
+AIROHA_KCFG="target/linux/airoha/an7581/config-6.18"
+if [ -f "$AIROHA_KCFG" ] && ! grep -qE '^CONFIG_ARM64_MTE=' "$AIROHA_KCFG"; then
+  echo 'CONFIG_ARM64_MTE=y' >> "$AIROHA_KCFG"
+  echo "[ok] $AIROHA_KCFG 固化 CONFIG_ARM64_MTE=y"
+fi
+
 git_clone_path master https://github.com/coolsnowwolf/lede target/linux/generic/hack-6.18
 
 wget -N https://github.com/akorshun/openwrt/raw/refs/heads/airoha-gemtek-xr1710g/include/kernel.mk -P include/
