@@ -35,6 +35,7 @@ jobs:
                     cache_key: qualcommbe_ipq53xx-g0
     uses: ./.github/workflows/glowrt-build.yml
     with:
+      release_tag: qualcommbe_ipq53xx
       target: ${{ matrix.target }}
       device_group: ${{ matrix.device_group }}
       device_group_total: ${{ matrix.device_group_total }}
