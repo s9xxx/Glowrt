@@ -1,0 +1,9 @@
+#!/bin/sh
+# fw4 默认开启 Airoha NPU 硬件流卸载。
+# 仅在首次配置阶段执行；用户后续在 LuCI 中的修改不会被反复覆盖。
+[ -f /etc/config/firewall ] || exit 0
+uci -q get firewall.@defaults[0] >/dev/null 2>&1 || exit 0
+uci set firewall.@defaults[0].flow_offloading_hw='1'
+uci set firewall.@defaults[0].flow_offloading='1'
+uci commit firewall
+exit 0

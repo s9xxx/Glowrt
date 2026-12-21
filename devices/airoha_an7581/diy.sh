@@ -1,6 +1,6 @@
-
 #!/bin/bash
 
+set -euo pipefail
 shopt -s extglob
 
 rm -rf target/linux/generic target/linux/airoha package/kernel package/firmware package/boot
@@ -10,9 +10,95 @@ git_clone_path airoha-gemtek-xr1710g https://github.com/akorshun/openwrt target/
 git_clone_path master https://github.com/coolsnowwolf/lede mv target/linux/generic/hack-6.18
 
 wget -N https://github.com/akorshun/openwrt/raw/refs/heads/airoha-gemtek-xr1710g/include/kernel.mk -P include/
-
 wget -N https://github.com/akorshun/openwrt/raw/refs/heads/airoha-gemtek-xr1710g/include/netfilter.mk -P include/
-
 wget -N https://raw.githubusercontent.com/coolsnowwolf/lede/master/target/linux/generic/pending-6.18/613-netfilter_optional_tcp_window_check.patch -P target/linux/generic/pending-6.18/
 
 rm -rf package/feeds/kiddin9/{quectel_QMI_WWAN,simcom_QMI_WWAN,fibocom_QMI_WWAN,quectel_MHI,rkp-ipid} package/feeds/packages/{v4l2loopback,libpfring,xtables-addons}
+
+# AN7581 专属 feeds：只改当前 runner 的 feeds.conf.default，不影响其他 target。
+grep -qF 'src-git pon_drivers https://github.com/pbs05/openwrt-pon-drivers.git' feeds.conf.default || \
+  echo 'src-git pon_drivers https://github.com/pbs05/openwrt-pon-drivers.git' >> feeds.conf.default
+grep -qF 'src-git onu https://github.com/naoki66/OpenWrt_ONU_CONFIG.git;main' feeds.conf.default || \
+  echo 'src-git onu https://github.com/naoki66/OpenWrt_ONU_CONFIG.git;main' >> feeds.conf.default
+
+# luci-app-ontoneshot：上网 / IPTV / IPv6 一键配置，关闭总开关恢复基线。
+OT_DIR="$PWD/package/luci-app-ontoneshot"
+if [ ! -f "$OT_DIR/Makefile" ]; then
+  tmp_ot="$(mktemp -d)"
+  git clone --depth 1 https://github.com/Wenjw28/luci-app-ontoneshot.git "$tmp_ot/src"
+  mkdir -p "$OT_DIR"
+  cp -a "$tmp_ot/src/." "$OT_DIR/"
+  rm -rf "$tmp_ot"
+fi
+grep -q 'luci-app-ontoneshot' "$OT_DIR/Makefile" || { echo "::error::ontoneshot 源码不完整"; exit 1; }
+
+# luci-app-airoha-npu：NPU 状态 + CPU PLL 500-1600MHz 超频 + 中文。
+NPU_DIR="$PWD/package/luci-app-airoha-npu"
+tmp_npu="$(mktemp -d)"
+git clone --depth 1 https://github.com/rchen14b/luci-app-airoha-npu.git "$tmp_npu/src"
+rm -rf "$NPU_DIR"
+mkdir -p "$NPU_DIR"
+cp -a "$tmp_npu/src/." "$NPU_DIR/"
+rm -rf "$tmp_npu"
+grep -q 'AIROHA_OC_MAX_MHZ' "$NPU_DIR/root/usr/libexec/rpcd/luci.airoha_npu" || {
+  echo "::error::NPU 插件缺少 PLL 超频上限实现"; exit 1; }
+grep -q 'devmem' "$NPU_DIR/root/usr/libexec/rpcd/luci.airoha_npu" || {
+  echo "::error::NPU 插件缺少 devmem 超频路径"; exit 1; }
+mkdir -p "$NPU_DIR/po/zh_Hans" "$NPU_DIR/luci-app-airoha-npu/po/zh_Hans"
+cp "$PWD/devices/airoha_an7581/private/npu-zh.po" "$NPU_DIR/po/zh_Hans/luci-app-airoha-npu.po"
+cp "$PWD/devices/airoha_an7581/private/npu-zh.po" "$NPU_DIR/luci-app-airoha-npu/po/zh_Hans/luci-app-airoha-npu.po"
+grep -q 'msgstr "CPU 频率"' "$NPU_DIR/po/zh_Hans/luci-app-airoha-npu.po" || {
+  echo "::error::NPU 中文翻译注入失败"; exit 1; }
+
+# ONU feed 依赖独立 kmod-nf-conntrack-bridge；akorshun 分支只有 nft-bridge
+# 内的聚合定义。这里补独立包，并从 NFT_BRIDGE 聚合组移除同一模块，避免 IPK 冲突。
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("package/kernel/linux/modules/netfilter.mk")
+s = p.read_text(encoding="utf-8")
+if "define KernelPackage/nf-conntrack-bridge" not in s:
+    block = """define KernelPackage/nf-conntrack-bridge
+  SUBMENU:=$(NF_MENU)
+  TITLE:=IPv4/IPv6 bridge connection tracking support
+  DEPENDS:=+kmod-nf-conntrack
+  FILES:=$(LINUX_DIR)/net/bridge/netfilter/nf_conntrack_bridge.ko
+  KCONFIG:=CONFIG_NF_CONNTRACK_BRIDGE
+  AUTOLOAD:=$(call AutoProbe,nf_conntrack_bridge)
+endef
+
+define KernelPackage/nf-conntrack-bridge/description
+Native bridge connection tracking for nftables flow offload.
+endef
+
+$(eval $(call KernelPackage,nf-conntrack-bridge))
+
+"""
+    marker = "define KernelPackage/nf-conntrack-netlink"
+    if marker in s:
+        s = s.replace(marker, block + marker, 1)
+    else:
+        s = s.rstrip() + "\n\n" + block
+    p.write_text(s, encoding="utf-8")
+
+inc = Path("include/netfilter.mk")
+lines = inc.read_text(encoding="utf-8").splitlines()
+out = []
+changed = False
+for line in lines:
+    if "nf_add,NFT_BRIDGE,CONFIG_NF_CONNTRACK_BRIDGE" in line and not line.lstrip().startswith("#"):
+        out.append("# " + line)
+        changed = True
+    else:
+        out.append(line)
+if changed:
+    inc.write_text("\n".join(out) + "\n", encoding="utf-8")
+PY
+
+grep -q 'define KernelPackage/nf-conntrack-bridge' package/kernel/linux/modules/netfilter.mk || {
+  echo "::error::kmod-nf-conntrack-bridge 包定义注入失败"; exit 1; }
+if grep -qE '^[^#]*nf_add,NFT_BRIDGE,CONFIG_NF_CONNTRACK_BRIDGE' include/netfilter.mk; then
+  echo "::error::NFT_BRIDGE 仍重复打包 nf_conntrack_bridge.ko"; exit 1
+fi
+
+echo "[ok] AN7581 ONU / ontoneshot / NPU / bridge-conntrack 私有包与 feeds 已就位"
