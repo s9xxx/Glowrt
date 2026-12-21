@@ -316,48 +316,107 @@ jobs:
           find dl -size -1024c -exec rm -f {} \; 2>/dev/null || true
           set -o pipefail
           ccache -z 2>/dev/null || true
-          # 内核新增 Kconfig 符号（如 CRYPTO_XTS_AES_SYNC / ROCKCHIP_DW_MIPI_DSI2）在 CI 非交互
-          # syncconfig 下遇到 (NEW) 提示时无 stdin 输入导致失败（rockchip/x86 run 实测）。
-          # 用 process substitution 喂无限空行让新符号取内核默认值；process substitution 退出码
-          # 不进入 pipeline，故不影响 pipefail 对 make 失败的正确判定。
-          # 内核新增 Kconfig 符号(CRYPTO_XTS_AES_SYNC/ARM64_ERRATUM_4118414 等)在 CI 非交互
-          # syncconfig 下遇 (NEW) 提示会直接 Error 1；yes 空行有时无法让其取默认值，且失败
-          # 日志里不一定保留字面 "(NEW)"，导致 grep 兜底失效（qualcommbe run 实测）。
-          # 策略：第一次 make 失败后，无条件对每个内核源码目录跑 olddefconfig 固化新符号，
-          # 再重试一次完整编译；这样不依赖日志里是否出现 (NEW) 字样。
-          retry_olddefconfig() {
-            echo "::warning::第一次编译失败，执行内核 olddefconfig 同步后重试（兼容 (NEW) 符号）"
-            local kdir n=0
-            for kdir in build_dir/target-*/linux-*/linux-*/; do
-              [ -f "$kdir/Makefile" ] || continue
+          # 内核新增 Kconfig 符号（CRYPTO_XTS_AES_SYNC / ARCH_ACTIONS / ARM64_ERRATUM_4118414 等）
+          # 在 CI 非交互 syncconfig 下遇 (NEW) 提示会直接 Error 1。
+          #   * `yes ''` 喂空行没用：make -j 只把 stdin 交给其中一个子任务，内核 conf 仍拿到 EOF。
+          #   * 只对内核目录跑 olddefconfig 也没用：Kernel/Configure 每次都拿
+          #     target/linux/<board>/config-<ver> 重新生成 .config，(NEW) 符号会再次变回未决
+          #     （run 50716724350 实测：重试后症状一模一样，白跑 15 分钟）。
+          # 所以把 olddefconfig 的结果回写进目标内核配置文件，才是真正的修复。
+          karch_of() {
+            case "$1" in
+              *target-aarch64*) echo arm64 ;;
+              *target-arm_*) echo arm ;;
+              *target-x86_64*|*target-i386*) echo x86 ;;
+              *target-mips*) echo mips ;;
+              *target-riscv64*) echo riscv ;;
+              *target-powerpc*) echo powerpc ;;
+              *target-loongarch64*) echo loongarch ;;
+              *) echo "$(uname -m | sed 's/x86_64/x86/')" ;;
+            esac
+          }
+          kernel_conf_sync() {
+            local n=0
+            for d in build_dir/target-*/linux-*/linux-*/; do
+              [ -f "$d/Makefile" ] || continue
               n=$((n+1))
-              echo "  [olddefconfig] $kdir"
-              make -C "$kdir" olddefconfig 2>&1 | tail -30 || true
+              name="$(basename "$(dirname "$d")")"
+              name="${name#linux-}"
+              board="${name%%_*}"
+              sub="${name#*_}"
+              [ "$sub" = "$name" ] && sub=""
+              ver="$(basename "$d")"
+              ver="${ver#linux-}"
+              ver="${ver%%-*}"
+              ver="${ver%.*}"
+              cands=""
+              if [ -n "$sub" ]; then
+                for c in "target/linux/$board/$sub/config-$ver" \
+                         "target/linux/$board/$sub/config-default"; do
+                  [ -f "$c" ] && cands="$cands $c"
+                done
+              fi
+              for c in "target/linux/$board/config-$ver" \
+                       "target/linux/$board/config-default"; do
+                [ -f "$c" ] && cands="$cands $c"
+              done
+              if [ -z "$cands" ]; then
+                echo "  [kernel-sync] 未找到目标内核配置: board=$board sub=$sub ver=$ver"
+                continue
+              fi
+              karch="$(karch_of "$d")"
+              echo "  [kernel-sync] olddefconfig ARCH=$karch $d"
+              make -C "$d" ARCH="$karch" olddefconfig < /dev/null 2>&1 | tail -15 || true
+              python3 .github/workflows/scripts/kernel-align.py "$d/.config" $cands
             done
-            echo "  [olddefconfig] 处理内核目录数: $n"
+            echo "  [kernel-sync] 处理内核目录数: $n"
             rm -f tmp/.packageinfo tmp/.config-package.in
+            [ "$n" -gt 0 ] || return 1
+            # 目标内核配置真的变了才值得重试；没变说明不是 (NEW) 符号问题，
+            # 再跑一次完整编译只会再浪费 50 分钟（run 50716724350 就是这样）。
+            if git status --porcelain -- target/linux 2>/dev/null | grep -q .; then
+              echo "  [kernel-sync] 目标内核配置已更新："
+              git status --porcelain -- target/linux | sed 's/^/    /'
+              git --no-pager diff --stat -- target/linux | sed 's/^/    /'
+              return 0
+            fi
+            echo "  [kernel-sync] 目标内核配置未变化，本次失败不是内核新增符号导致，不重试"
+            return 1
           }
           build_ok=0
-          if make -j"$(nproc)" < <(yes '') 2>&1 | tee build.log; then
+          if make -j"$(nproc)" 2>&1 | tee build.log; then
             build_ok=1
           else
-            retry_olddefconfig
-            if make -j"$(nproc)" < <(yes '') 2>&1 | tee -a build.log; then
-              build_ok=1
-              echo "[ok] olddefconfig 同步后重试编译成功"
+            if kernel_conf_sync; then
+              echo "::warning::首次编译因内核新增符号失败，已把默认值写回目标内核配置，重试完整编译"
+              if make -j"$(nproc)" 2>&1 | tee -a build.log; then
+                build_ok=1
+                echo "[ok] 内核配置固化后重试编译成功"
+              fi
             fi
           fi
           if [ "$build_ok" = 1 ]; then
             echo "[ok] 编译成功"
           else
+            echo "===== 编译失败：错误摘要 ====="
+            grep -nE 'ERROR: (package|target)/[^ ]+ failed to build' build.log | tail -5 || true
+            grep -nE 'error [0-9]+$|Error [0-9]+$|fatal error:|undefined reference|No rule to make target|Cannot stat |\(NEW\)' build.log | tail -60 || true
             fail=$(grep -oE 'ERROR: (package|target)/[^ ]+ failed to build' build.log | head -1 | awk '{print $2}' || true)
-            if [ -n "$fail" ]; then
-              make -j1 V=s "$fail/compile" 2>&1 | tail -120 || true
-              echo "===== 失败模块 $fail 的 install 阶段详细日志 ====="
-              make -j1 V=s "$fail/install" 2>&1 | tail -300 || true
-            else
-              make -j1 V=s 2>&1 | tail -300 || true
-            fi
+            # target/linux 的 install 依赖 package/install 已产出的 rootfs；单独重跑
+            # target/linux/install 只会得到 "root-<board>: No such file" 这类假错误
+            # （run 50716724350 与 x86 run 50705710607 都被它掩盖过真因），这里不再跑。
+            case "$fail" in
+              ''|target/*)
+                echo "===== 全量 -j1 V=s 末尾日志（定位 target/linux 真实错误）====="
+                make -j1 V=s 2>&1 | tail -300 || true
+                ;;
+              *)
+                echo "===== 失败模块 $fail 的 compile 阶段详细日志 ====="
+                make -j1 V=s "$fail/compile" 2>&1 | tail -200 || true
+                echo "===== 失败模块 $fail 的 install 阶段详细日志 ====="
+                make -j1 V=s "$fail/install" 2>&1 | tail -200 || true
+                ;;
+            esac
             exit 1
           fi
           echo "===== ccache 统计 ====="
