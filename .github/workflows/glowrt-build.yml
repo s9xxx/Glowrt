@@ -423,7 +423,11 @@ jobs:
           if [ -n "$BIN" ]; then
             bash devices/common/zero-common.sh verify .config "$BIN"
           fi
-          (cd "$OUT" && sha256sum ./* > sha256sums.txt)
+          # 校验和按 artifact 后缀命名：多机型/多分组 yml 的所有 job 会汇总到同一个
+          # Release，若都叫 sha256sums.txt，--clobber 会让后上传的覆盖前面的，
+          # 最终只剩最后一组的校验和（mt7981-20261220 就丢了 108/109 的校验）。
+          SUFFIX="${DEVICE:-${RELEASE_SUFFIX:-all}}"
+          (cd "$OUT" && sha256sum ./* > "sha256sums-${SUFFIX}.txt")
           ls -lh "$OUT"
 
       - name: 上传产物
@@ -482,13 +486,16 @@ jobs:
         run: |
           set -e
           DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
-          # 一个 yml 对应一个 Release：
-          #   显式 release_tag > release_suffix（去掉 -gN 分组后缀）> target
-          # 多机型/分组 job 上传到同一 tag，靠复用 + --clobber 汇总，不再一机型一 Release。
-          DEV_NAME="${RELEASE_TAG:-${RELEASE_SUFFIX:-$TARGET}}"
-          # 去掉分组后缀 -gN（如 mediatek_filogic_mt7981-g3 -> mediatek_filogic_mt7981）
-          DEV_NAME="$(echo "$DEV_NAME" | sed -E 's/-g[0-9]+$//')"
+          # 一个 yml 对应一个 Release。Release tag 只认 release_tag，缺失时退回 target：
+          #   release_tag（一个 yml 只声明一次，所有分组/机型共用）> target
+          # 不再从 release_suffix 推导，也不再剥离 -gN 后缀——那种做法要求
+          # "suffix 既唯一又相同"，只能靠命名约定勉强成立，任何漏写就碎成一堆 Release。
+          if [ -z "${RELEASE_TAG}" ]; then
+            echo "::warning::未指定 release_tag，按 target 命名。多机型/多分组 yml 必须显式声明 release_tag，否则每个 job 会各自建一个 Release"
+          fi
+          DEV_NAME="${RELEASE_TAG:-$TARGET}"
           TAG="${TAG_PREFIX}-${DEV_NAME}-$DATE"
+          echo "Release tag: $TAG（本 job 的 artifact 后缀: ${DEVICE:-${RELEASE_SUFFIX:-all}}）"
           {
             echo "### Glowrt 机型：${DEV_NAME}"
             echo "- 主题：argon + 自定义登录背景"
@@ -498,7 +505,7 @@ jobs:
             echo "- 缓存：ccache（argon/quickstart/iStore/nginx/taskd 等包加速）"
             echo "- 运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           } > notes.md
-          # 多个并行 job 同时 create 同一 tag 会竞态：加 3 次重试 + view 复查
+          # 多个并行 job 同时 create 同一 tag 会竞态：加 5 次重试 + view 复查
           created=0
           for i in 1 2 3 4 5; do
             if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then created=1; break; fi
@@ -513,4 +520,3 @@ jobs:
             sleep 10
           done
           [ "$ok" -eq 1 ] || { echo "::error::Release 上传失败"; exit 1; }
-
