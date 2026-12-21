@@ -384,7 +384,21 @@ jobs:
               karch="$(karch_of "$d")"
               echo "  [kernel-sync] olddefconfig ARCH=$karch $d"
               make -C "$d" ARCH="$karch" olddefconfig < /dev/null 2>&1 | tail -15 || true
-              python3 .github/workflows/scripts/kernel-align.py "$d/.config" $cands
+              # 从失败日志里解析出真正触发 (NEW) 交互的符号名，只补这几个。
+              # 不能把 olddefconfig 产物里的"目标配置未列出"符号全补上：内核实际
+              # 有 3900+ 个符号，而 config-6.18 只描述与默认值不同的 600~700 个，
+              # 差值属于正常情况；全量写回会污染源配置文件（历史事故 3910 个）。
+              # 日志格式：  Memory Tagging Extension support (ARM64_MTE) [Y/n/?] (NEW)
+              NEW_SYMBOLS="$( { grep -oE '\([A-Z][A-Z0-9_]+\).*\[.*\] \(NEW\)' build.log || true; \
+                               grep -oE '^[[:space:]]*[A-Z][A-Z0-9_]+ \[[^]]*\] \(NEW\)' build.log || true; } \
+                             | sed -E 's/^\(([A-Z0-9_]+)\).*/\1/; s/^[[:space:]]*([A-Z0-9_]+).*/\1/' \
+                             | sort -u | paste -sd, - )"
+              if [ -n "$NEW_SYMBOLS" ]; then
+                echo "  [kernel-sync] 日志中的 (NEW) 符号: $NEW_SYMBOLS"
+              else
+                echo "  [kernel-sync] 未从日志解析到 (NEW) 符号名，退化为按缺失符号补齐"
+              fi
+              NEW_SYMBOLS="$NEW_SYMBOLS" python3 .github/workflows/scripts/kernel-align.py "$d/.config" $cands
               rc=$?
               [ "$rc" -eq 10 ] && wrote=$((wrote+1))
             done
