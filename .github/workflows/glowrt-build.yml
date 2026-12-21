@@ -320,20 +320,28 @@ jobs:
           # syncconfig 下遇到 (NEW) 提示时无 stdin 输入导致失败（rockchip/x86 run 实测）。
           # 用 process substitution 喂无限空行让新符号取内核默认值；process substitution 退出码
           # 不进入 pipeline，故不影响 pipefail 对 make 失败的正确判定。
-          build_ok=0
-          if make -j"$(nproc)" < <(yes '') 2>&1 | tee build.log; then
-            build_ok=1
-          elif grep -qE '\(NEW\)' build.log; then
-            # 内核新版本新增 Kconfig 符号(CRYPTO_XTS_AES_SYNC/ARM64_ERRATUM_4118414 等)
-            # 在非交互 syncconfig 下遇 (NEW) 提示直接 Error 1，yes 空行对其无效。
-            # 用内核 olddefconfig 把新符号按默认值固化进 .config，再重试完整编译。
-            echo "::warning::检测到内核 (NEW) 符号导致 syncconfig 失败，执行 olddefconfig 同步后重试"
+          # 内核新增 Kconfig 符号(CRYPTO_XTS_AES_SYNC/ARM64_ERRATUM_4118414 等)在 CI 非交互
+          # syncconfig 下遇 (NEW) 提示会直接 Error 1；yes 空行有时无法让其取默认值，且失败
+          # 日志里不一定保留字面 "(NEW)"，导致 grep 兜底失效（qualcommbe run 实测）。
+          # 策略：第一次 make 失败后，无条件对每个内核源码目录跑 olddefconfig 固化新符号，
+          # 再重试一次完整编译；这样不依赖日志里是否出现 (NEW) 字样。
+          retry_olddefconfig() {
+            echo "::warning::第一次编译失败，执行内核 olddefconfig 同步后重试（兼容 (NEW) 符号）"
+            local kdir n=0
             for kdir in build_dir/target-*/linux-*/linux-*/; do
               [ -f "$kdir/Makefile" ] || continue
+              n=$((n+1))
               echo "  [olddefconfig] $kdir"
               make -C "$kdir" olddefconfig 2>&1 | tail -30 || true
             done
+            echo "  [olddefconfig] 处理内核目录数: $n"
             rm -f tmp/.packageinfo tmp/.config-package.in
+          }
+          build_ok=0
+          if make -j"$(nproc)" < <(yes '') 2>&1 | tee build.log; then
+            build_ok=1
+          else
+            retry_olddefconfig
             if make -j"$(nproc)" < <(yes '') 2>&1 | tee -a build.log; then
               build_ok=1
               echo "[ok] olddefconfig 同步后重试编译成功"
