@@ -7,7 +7,7 @@ rm -rf target/linux/generic target/linux/airoha package/kernel package/firmware 
 
 git_clone_path airoha-gemtek-xr1710g https://github.com/akorshun/openwrt target/linux/generic target/linux/airoha package/boot package/firmware package/kernel
 
-git_clone_path master https://github.com/coolsnowwolf/lede mv target/linux/generic/hack-6.18
+git_clone_path master https://github.com/coolsnowwolf/lede target/linux/generic/hack-6.18
 
 wget -N https://github.com/akorshun/openwrt/raw/refs/heads/airoha-gemtek-xr1710g/include/kernel.mk -P include/
 wget -N https://github.com/akorshun/openwrt/raw/refs/heads/airoha-gemtek-xr1710g/include/netfilter.mk -P include/
