@@ -197,7 +197,7 @@ jobs:
             tmpdir="$(mktemp -d)" || exit 1
             git clone -q -b "$branch" --depth 1 --filter=blob:none --sparse "$rurl" "$tmpdir"
             (cd "$tmpdir" && git sparse-checkout init --cone && git sparse-checkout set "$@")
-            if [[ "$mv" != "mv" ]]; then cp -rn "$tmpdir"/* "$rootdir"/; else mv -n "$tmpdir"/* "$rootdir"/; fi
+            if [[ "$mv" != "mv" ]]; then cp -rn "$tmpdir"/* "$rootdir"/ || true; else mv -n "$tmpdir"/* "$rootdir"/ || true; fi
             cd "$rootdir"
           }
           export -f git_clone_path
