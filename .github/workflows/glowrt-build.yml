@@ -23,7 +23,7 @@ on:
         default: Glowrt-25.12
         type: string
       release_tag:
-        description: Release 统一标签后缀（一个 yml 一个 Release）。留空则自动用 target 作后缀；多 target matrix 的 yml 需显式填写以避免一 yml 拆成多个 Release
+        description: Release 名称（一个 yml 只声明一个）。同 yml 的所有分组/机型共用它汇总到一个 Release；留空则退回 target 并给出告警
         required: false
         default: ''
         type: string
@@ -58,7 +58,7 @@ on:
         default: ''
         type: string
       release_suffix:
-        description: Release 标签后缀（可选，单机型独立 yml 用来区分 tag）
+        description: 仅用于 artifact 名去重（并行 job 必须互不相同），不参与 Release 命名
         required: false
         default: ''
         type: string
