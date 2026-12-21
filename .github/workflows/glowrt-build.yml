@@ -382,6 +382,15 @@ jobs:
                 continue
               fi
               karch="$(karch_of "$d")"
+              # 兜底：ARM64_MTE 依赖的 AS_HAS_ARMV8_5/ARM64_AS_HAS_MTE 探针在 CI 下不稳定，
+              # config 层补 =y 仍会被 syncconfig 标 (NEW) 强制交互输入（非交互直接 Error 1）。
+              # 直接去掉该符号的 prompt（bool "..." -> def_bool y），syncconfig 便不再询问；
+              # 仅命中该 prompt 时才改，其他内核/机型不受影响，且重复执行幂等。
+              if [ -f "$d/arch/arm64/Kconfig" ] && grep -q 'bool "Memory Tagging Extension support"' "$d/arch/arm64/Kconfig"; then
+                sed -i 's/bool "Memory Tagging Extension support"/def_bool y/' "$d/arch/arm64/Kconfig"
+                echo "  [kernel-sync] patched ARM64_MTE prompt -> def_bool y in $d"
+                wrote=$((wrote+1))
+              fi
               echo "  [kernel-sync] olddefconfig ARCH=$karch $d"
               make -C "$d" ARCH="$karch" olddefconfig < /dev/null 2>&1 | tail -15 || true
               # 从失败日志里解析出真正触发 (NEW) 交互的符号名，只补这几个。
