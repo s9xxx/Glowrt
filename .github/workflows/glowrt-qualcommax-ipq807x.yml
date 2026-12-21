@@ -75,6 +75,7 @@ jobs:
                     cache_key: qualcommax_ipq807x-g8
     uses: ./.github/workflows/glowrt-build.yml
     with:
+      release_tag: qualcommax_ipq807x
       target: ${{ matrix.target }}
       device_group: ${{ matrix.device_group }}
       device_group_total: ${{ matrix.device_group_total }}
