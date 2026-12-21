@@ -175,6 +175,7 @@ jobs:
                     cache_key: mediatek_filogic_mt7981-g28
     uses: ./.github/workflows/glowrt-build.yml
     with:
+      release_tag: mediatek_filogic_mt7981
       target: ${{ matrix.target }}
       device_group: ${{ matrix.device_group }}
       device_group_total: ${{ matrix.device_group_total }}
