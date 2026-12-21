@@ -466,11 +466,13 @@ jobs:
           if [ -n "$BIN" ]; then
             bash devices/common/zero-common.sh verify .config "$BIN"
           fi
-          # 校验和按 artifact 后缀命名：多机型/多分组 yml 的所有 job 会汇总到同一个
-          # Release，若都叫 sha256sums.txt，--clobber 会让后上传的覆盖前面的，
-          # 最终只剩最后一组的校验和（mt7981-20261220 就丢了 108/109 的校验）。
-          SUFFIX="${DEVICE:-${RELEASE_SUFFIX:-all}}"
-          (cd "$OUT" && sha256sum ./* > "sha256sums-${SUFFIX}.txt")
+          # 校验和必须按 job 唯一命名：多机型/多分组 yml 的所有 job 会汇总到同一个
+          # Release，同名文件被 --clobber 覆盖，最终只剩最后完成那一个 job 的校验和
+          # （mt7981-20261220 丢了 108/109；mediatek_filogic_all-20261221 的 11 个
+          # target 都写成 sha256sums-all.txt，只剩 1 份）。
+          # 回退链必须落到唯一值：device > suffix，都没有时用 target，不能再用 all。
+          CK_SUFFIX="${DEVICE:-${RELEASE_SUFFIX:-$TARGET}}"
+          (cd "$OUT" && sha256sum ./* > "sha256sums-${CK_SUFFIX}.txt")
           ls -lh "$OUT"
 
       - name: 上传产物
