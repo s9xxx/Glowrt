@@ -299,6 +299,21 @@ jobs:
             echo "[ok] 机型组 $_gi/$_total 共 $(echo $_keeps | wc -w) 台: $_keeps"
           fi
           grep -E '^CONFIG_TARGET_DEVICE_.*=y$' .config | head -40 || true
+
+          # ALL_PROFILES 泄漏检查：配方只选了少数机型，却展开出几十台，说明
+          # devices/<target>/.config 缺 "# CONFIG_TARGET_ALL_PROFILES is not set"。
+          # 这类错误不会让编译失败，只会把整个 target 的全部机型都打进同一个
+          # Release（实测单机型 Release 里出现 170+ 个无关固件，ruijie_5in1 更是
+          # 240 个），事后极难清理，所以在这里就拦下来。
+          _devs=$(grep -cE '^CONFIG_TARGET_DEVICE_[^=]+=y$' .config || true)
+          if grep -qE '^CONFIG_TARGET_ALL_PROFILES=y$' .config && [ "${_devs:-0}" -gt 3 ]; then
+            echo "::error::ALL_PROFILES 未关闭，本 job 将编译 ${_devs} 个机型。"
+            echo "::error::请在 devices/$TARGET/.config 加一行： # CONFIG_TARGET_ALL_PROFILES is not set"
+            grep -E '^CONFIG_TARGET_DEVICE_[^=]+=y$' .config | head -10 || true
+            exit 1
+          fi
+          echo "[ok] 待编译机型数: ${_devs:-0}"
+
           # 私有机型：从其 config.fragment 逐项校验 WiFi 包（保证网络里有无线）
           if [ -n "${VENDOR_PACK:-}" ]; then
             bash devices/common/vendor-pack.sh wifi-check . "$VENDOR_PACK" .config
