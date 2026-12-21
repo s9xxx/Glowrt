@@ -82,7 +82,10 @@ def main():
         print("    %s" % line)
     if len(adds) > 20:
         print("    ... 其余 %d 个" % (len(adds) - 20))
-    return 0
+    # 退出码 10 = 确实写入了新符号，调用方据此决定是否值得重跑整轮编译。
+    # 不能靠 `git status -- target/linux` 判断：多个机型的 diy.sh 会整体
+    # rm -rf 再 clone 这些目录，工作区本来就是脏的，那个判断永远为真。
+    return 10
 
 
 if __name__ == "__main__":
