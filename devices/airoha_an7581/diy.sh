@@ -14,6 +14,15 @@ AIROHA_KCFG="target/linux/airoha/an7581/config-6.18"
 if [ -f "$AIROHA_KCFG" ] && ! grep -qE '^CONFIG_ARM64_MTE=' "$AIROHA_KCFG"; then
   echo 'CONFIG_ARM64_MTE=y' >> "$AIROHA_KCFG"
   echo "[ok] $AIROHA_KCFG 固化 CONFIG_ARM64_MTE=y"
+
+# 关键的另一半：generic/config-6.18 里有 "# CONFIG_ARM64_MTE is not set"，
+# 它是 kconfig.pl 合成链的 cfg1；an7581 .cfg 的 =y 在某些排序下会被冲掉。
+# 直接把 generic 里的 not set 改成 =y，保证合成结果一定带该符号。
+AIROHA_GENERIC_MTE="target/linux/generic/config-6.18"
+if [ -f "$AIROHA_GENERIC_MTE" ] && grep -qE '^# CONFIG_ARM64_MTE is not set' "$AIROHA_GENERIC_MTE"; then
+  sed -i 's/^# CONFIG_ARM64_MTE is not set$/CONFIG_ARM64_MTE=y/' "$AIROHA_GENERIC_MTE"
+  echo "[ok] $AIROHA_GENERIC_MTE 将 ARM64_MTE 由 not set 改为 =y"
+fi
 fi
 
 git_clone_path master https://github.com/coolsnowwolf/lede target/linux/generic/hack-6.18
