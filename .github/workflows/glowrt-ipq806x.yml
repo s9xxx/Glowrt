@@ -55,6 +55,7 @@ jobs:
                     cache_key: ipq806x_generic-g4
     uses: ./.github/workflows/glowrt-build.yml
     with:
+      release_tag: ipq806x_generic
       target: ${{ matrix.target }}
       device_group: ${{ matrix.device_group }}
       device_group_total: ${{ matrix.device_group_total }}
