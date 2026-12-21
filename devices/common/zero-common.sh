@@ -481,8 +481,16 @@ check_mtk798x_wifi() {
     done
     return 0
   fi
-  # 驱动/固件/脚本可以是 =m（内核模块），只要选中即可，不要求 =y
-  for p in kmod-mt7915e wifi-scripts wireless-regdb; do
+  # 驱动/固件/脚本可以是 =m（内核模块），只要选中即可，不要求 =y。
+  # MT798x 各代驱动不同：7981/7986 用 kmod-mt7915e，7988 用 kmod-mt7996e/kmod-mt7992；
+  # 不能硬编码某一个驱动名，否则 MT7988 机型（如 be72pro）会被误判为无无线。
+  local drv_ok=0
+  for d in kmod-mt7915e kmod-mt7996e kmod-mt7992 kmod-mt7990 kmod-mt7988; do
+    if pkg_on "$d"; then drv_ok=1; log "mtk798x WiFi 驱动已选中: $d"; break; fi
+  done
+  [ "$drv_ok" -eq 1 ] \
+    || { echo "::error::[zero-common] mtk798x WiFi 驱动未进 .config（kmod-mt7915e/mt7996e/mt7992 均无），刷机后无无线"; missing=1; }
+  for p in wifi-scripts wireless-regdb; do
     pkg_on "$p" \
       || { echo "::error::[zero-common] mtk798x WiFi 必需包 ${p} 未进 .config，刷机后无无线"; missing=1; }
   done
