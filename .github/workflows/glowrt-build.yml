@@ -394,6 +394,34 @@ jobs:
               echo "::warning::首次编译失败，但目标内核配置无需补齐符号（不是内核 (NEW) 符号问题），跳过重试"
             fi
           fi
+          if [ "$build_ok" = 1 ]; then
+            echo "[ok] 编译成功"
+          else
+            # 失败诊断：并行编译的报错常被 -O 目标缓冲吞掉，只留下
+            # "make[2] package/install" 这类无信息行（run 50737641879 实测）。
+            # 这里先打印摘要，再用 -j1 复现拿到真正的包名和错误行。
+            echo "===== 编译失败：错误摘要 ====="
+            grep -nE 'ERROR: (package|target)/[^ ]+ failed to build' build.log | tail -10 || true
+            grep -nE 'error [0-9]+$|Error [0-9]+$|fatal error:|undefined reference|No rule to make target|Cannot stat |\(NEW\)|No space left' build.log | tail -80 || true
+            fail=$(grep -oE 'ERROR: (package|target)/[^ ]+ failed to build' build.log | head -1 | awk '{print $2}' || true)
+            echo "===== 首次失败模块: ${fail:-未从日志中识别到} ====="
+            # target/linux 的 install 依赖 package/install 先产出 rootfs；单独重跑
+            # target/linux/install 只会得到 "root-<board>: No such file" 这类假错误
+            # （run 50716724350 与 x86 run 50705710607 都被它掩盖过真因）。
+            case "$fail" in
+              ''|target/*)
+                echo "===== 全量 -j1 V=s 末尾日志（定位真实错误）====="
+                make -j1 V=s 2>&1 | tail -400 || true
+                ;;
+              *)
+                echo "===== 失败模块 $fail 的 compile 阶段详细日志 ====="
+                make -j1 V=s "$fail/compile" 2>&1 | tail -250 || true
+                echo "===== 失败模块 $fail 的 install 阶段详细日志 ====="
+                make -j1 V=s "$fail/install" 2>&1 | tail -250 || true
+                ;;
+            esac
+            exit 1
+          fi
           echo "===== ccache 统计 ====="
           ccache -s 2>/dev/null || true
 
