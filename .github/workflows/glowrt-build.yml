@@ -320,7 +320,26 @@ jobs:
           # syncconfig 下遇到 (NEW) 提示时无 stdin 输入导致失败（rockchip/x86 run 实测）。
           # 用 process substitution 喂无限空行让新符号取内核默认值；process substitution 退出码
           # 不进入 pipeline，故不影响 pipefail 对 make 失败的正确判定。
+          build_ok=0
           if make -j"$(nproc)" < <(yes '') 2>&1 | tee build.log; then
+            build_ok=1
+          elif grep -qE '\(NEW\)' build.log; then
+            # 内核新版本新增 Kconfig 符号(CRYPTO_XTS_AES_SYNC/ARM64_ERRATUM_4118414 等)
+            # 在非交互 syncconfig 下遇 (NEW) 提示直接 Error 1，yes 空行对其无效。
+            # 用内核 olddefconfig 把新符号按默认值固化进 .config，再重试完整编译。
+            echo "::warning::检测到内核 (NEW) 符号导致 syncconfig 失败，执行 olddefconfig 同步后重试"
+            for kdir in build_dir/target-*/linux-*/linux-*/; do
+              [ -f "$kdir/Makefile" ] || continue
+              echo "  [olddefconfig] $kdir"
+              make -C "$kdir" olddefconfig 2>&1 | tail -30 || true
+            done
+            rm -f tmp/.packageinfo tmp/.config-package.in
+            if make -j"$(nproc)" < <(yes '') 2>&1 | tee -a build.log; then
+              build_ok=1
+              echo "[ok] olddefconfig 同步后重试编译成功"
+            fi
+          fi
+          if [ "$build_ok" = 1 ]; then
             echo "[ok] 编译成功"
           else
             fail=$(grep -oE 'ERROR: (package|target)/[^ ]+ failed to build' build.log | head -1 | awk '{print $2}' || true)
