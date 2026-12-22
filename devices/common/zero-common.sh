@@ -94,6 +94,97 @@ die() { echo "::error::[zero-common] $*" >&2; exit 1; }
 pkg_on() {
   grep -qE "^CONFIG_PACKAGE_${1}=[ym]$" "$CFG"
 }
+
+# ---- quickstart 架构可用性 ----
+# quickstart / luci-app-quickstart 由 kiddin9/op-packages 从 istoreos/quickstart
+# 拉**预编译二进制**（PKG_SOURCE=quickstart-binary-<ver>.tar.gz，Build/Compile 为空），
+# 上游只构建三种目标：
+#   GOARCH=amd64 / GOARCH=arm64 / GOARCH=arm GOARM=7
+# 且包本身带架构约束：
+#   DEPENDS:=@(x86_64||aarch64||arm)
+# 所以在 mipsel（ramips）、mips（ath79 等）、riscv64、powerpc 这类平台上，
+# Kconfig 根本不会生成 PACKAGE_quickstart 这个 symbol —— defconfig 写不出来，
+# force 也补不进去（force_on 有"symbol 不存在就跳过"的保护），
+# 于是 verify 必然报 "quickstart 未进 .config" 并失败整个 job。
+#
+# 这不是配置问题，是平台能力问题，硬要求 quickstart 会让这些平台永远失败。
+# 这里按 .config 里的架构符号判定：拿不到 quickstart 就退回 LuCI 作为首页，
+# 并把 PKG_HOME 里 quickstart 相关的包剔除，让 config/force/verify 全程一致。
+qs_supported() {
+  # quickstart 的架构约束是 @(x86_64||aarch64||arm)，上游只出
+  # amd64 / arm64 / arm(v7) 三种预编译二进制。
+  #
+  # 这里采用「明确不支持才排除」的保守策略：只有在能确定目标架构是
+  # mips/mipsel/mips64/riscv64/powerpc/loongarch 时才判定不可用；
+  # 判定不出来时一律按"可用"处理，保持历史行为不变（避免误伤
+  # rockchip 这种 ARCH 由 include/target.mk 推导、Makefile 里没写 ARCH:= 的平台）。
+  local archs="" t mk arch st
+
+  # 1) target Makefile 的 ARCH:=
+  for t in $(sed -n 's/^CONFIG_TARGET_\([a-z0-9_]\+\)=y$/\1/p' "$CFG" 2>/dev/null); do
+    mk="target/linux/$t/Makefile"
+    [ -f "$mk" ] || continue
+    arch="$(sed -n 's/^ARCH:=\(.*\)$/\1/p' "$mk" 2>/dev/null | head -n1 | tr -d '[:space:]')"
+    [ -n "$arch" ] && archs="$archs $arch"
+    # 2) 没有 ARCH:= 时看 CPU_TYPE / subtarget（rockchip、bcm27xx 等都这样）
+    if [ -z "$arch" ]; then
+      local cpu
+      cpu="$(sed -n 's/^CPU_TYPE:=\(.*\)$/\1/p' "$mk" 2>/dev/null | head -n1 | tr -d '[:space:]')"
+      case "$cpu" in
+        cortex-a53|cortex-a72|cortex-a55|cortex-a76|cortex-a78|armv8*) archs="$archs arm64" ;;
+      esac
+      for st in "target/linux/$t"/*/Makefile; do
+        [ -f "$st" ] || continue
+        local sa
+        sa="$(sed -n 's/^ARCH:=\(.*\)$/\1/p' "$st" 2>/dev/null | head -n1 | tr -d '[:space:]')"
+        [ -n "$sa" ] && archs="$archs $sa"
+      done
+    fi
+  done
+
+  # 3) .config 里的架构符号（部分树会写）
+  local a
+  for a in x86_64 aarch64 arm; do
+    grep -qE "^CONFIG_ARCH_${a}=y$" "$CFG" 2>/dev/null && archs="$archs $a"
+  done
+  local ap
+  ap="$(sed -n 's/^CONFIG_TARGET_ARCH_PACKAGES="\(.*\)"$/\1/p' "$CFG" 2>/dev/null | head -n1)"
+  [ -n "$ap" ] && archs="$archs $ap"
+
+  [ -n "$archs" ] || return 0   # 判不出来 -> 保持历史行为（要求 quickstart）
+
+  local x
+  for x in $archs; do
+    case "$x" in
+      mips|mipsel|mips64|mips64el|mips64r2|riscv64|powerpc|powerpc64|loongarch64|arc|avr32|sparc*|s390x)
+        return 1 ;;
+    esac
+  done
+  return 0
+}
+
+# 依据架构可用性裁剪首页包与首页主题，返回（导出）生效值
+apply_home_capability() {
+  if qs_supported; then
+    return 0
+  fi
+  local kept=""
+  local p
+  for p in $PKG_HOME; do
+    case "$p" in
+      quickstart|luci-app-quickstart|luci-lua-runtime) continue ;;
+    esac
+    kept="$kept $p"
+  done
+  PKG_HOME="${kept# }"
+  if [ "$HOMEPAGE" = "quickstart" ]; then
+    HOMEPAGE="luci"
+    echo "::warning::[zero-common] 当前平台不支持 quickstart（上游只提供 amd64/arm64/arm 预编译包），首页退回 LuCI"
+  fi
+  HOME_ISTORE_ENTRY=0
+  NETWORK_GUIDE=0
+  export PKG_HOME HOMEPAGE HOME_ISTORE_ENTRY NETWORK_GUIDE
+}
 apk_off() {
   grep -qE '^CONFIG_USE_APK=n$' "$CFG" || grep -qE '^# CONFIG_USE_APK is not set$' "$CFG"
 }
@@ -308,6 +399,10 @@ cmd_prepare() {
   # kiddin9 提供 argon、quickstart、iStore、nginx；jerrykuku 提供 argon-config 兼容包
   # 包清单与源地址全部来自 ui-profile.conf（缺省值 = 历史硬编码）
   KIDDEN9_PKGS="luci-theme-argon luci-app-store luci-lib-taskd luci-lib-xterm taskd luci-app-quickstart quickstart luci-nginx luci-i18n-store-zh-cn"
+  if ! qs_supported; then
+    # 架构不支持时不必拉 quickstart；主题/软件中心仍需要
+    KIDDEN9_PKGS="luci-theme-argon luci-app-store luci-lib-taskd luci-lib-xterm taskd luci-nginx luci-i18n-store-zh-cn"
+  fi
   JERRY_PKGS="$THEME_CONFIG"
 
   vendor_from "$VENDOR_KIDDEN9_URL" "$VENDOR_KIDDEN9_BRANCH" \
@@ -315,8 +410,11 @@ cmd_prepare() {
   vendor_from "$VENDOR_THEME_CONFIG_URL" "$VENDOR_THEME_CONFIG_BRANCH" \
     "$TOP/.zero-vendor/luci-app-argon-config" $JERRY_PKGS
 
-  for p in luci-theme-argon quickstart luci-app-quickstart luci-nginx \
-           luci-app-store luci-app-argon-config taskd luci-lib-taskd; do
+  local need_pkgs="luci-theme-argon luci-nginx luci-app-store luci-app-argon-config taskd luci-lib-taskd"
+  if qs_supported; then
+    need_pkgs="$need_pkgs quickstart luci-app-quickstart"
+  fi
+  for p in $need_pkgs; do
     [ -f "package/$p/Makefile" ] || die "$p vendor 失败"
   done
 
@@ -340,20 +438,32 @@ cmd_prepare() {
     log "已安装 $(find "$bg_dir" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.webp' \) | wc -l) 张自定义登录背景图"
   fi
 
-  # iStore 的 Makefile 带 @(x86_64||aarch64) 架构约束，defconfig 会静默丢包
-  sed -i 's#@(x86_64||aarch64) ##' package/luci-app-store/Makefile
-  grep -q '@(x86_64||aarch64)' package/luci-app-store/Makefile \
-    && die "iStore 架构约束未去掉"
+  # iStore 的 Makefile 带 @(x86_64||aarch64) 架构约束，defconfig 会静默丢包。
+  # 注意：这个约束同样会把 mipsel 等平台挡掉，所以只对支持 iStore 的平台做修正，
+  # 且文件存在才处理（小闪存/无软件中心的平台用不到）。
+  if [ -f package/luci-app-store/Makefile ]; then
+    sed -i 's#@(x86_64||aarch64) ##' package/luci-app-store/Makefile
+    grep -q '@(x86_64||aarch64)' package/luci-app-store/Makefile \
+      && die "iStore 架构约束未去掉"
+  fi
 
-  # 0.18.0-r1-r53 这种双 -r 版本号在 APK/IPK 下都不合法，统一成 0.18.0
-  sed -i 's/^\(PKG_VERSION:=\).*-r1$/\10.18.0/' package/luci-app-quickstart/Makefile
-  grep -qE '^PKG_VERSION:=0\.18\.0$' package/luci-app-quickstart/Makefile \
-    || die "luci-app-quickstart 版本号未修正"
+  # 0.18.0-r1-r53 这种双 -r 版本号在 APK/IPK 下都不合法，统一成 0.18.0。
+  # 仅在该包确实被 vendor 下来时处理；不支持 quickstart 的架构不会有这个包。
+  if [ -f package/luci-app-quickstart/Makefile ]; then
+    sed -i 's/^\(PKG_VERSION:=\).*-r1$/\10.18.0/' package/luci-app-quickstart/Makefile
+    grep -qE '^PKG_VERSION:=0\.18\.0$' package/luci-app-quickstart/Makefile \
+      || die "luci-app-quickstart 版本号未修正"
+  fi
 
   # quickstart 依赖 shadow-useradd，25.12 只有 shadow-utils 子包
-  sed -i 's/+shadow-useradd //' package/quickstart/Makefile 2>/dev/null || true
+  [ -f package/quickstart/Makefile ] \
+    && sed -i 's/+shadow-useradd //' package/quickstart/Makefile 2>/dev/null || true
 
-  cmd_patch_quickstart
+  if qs_supported; then
+    cmd_patch_quickstart
+  else
+    log "当前平台不支持 quickstart，跳过首页改写"
+  fi
 
   # >=128M 机型注入 iStore / ttyd / nginx（按 DEVICE_PACKAGES，避免小闪存撑爆）
   # 包清单 / 容量门槛来自 ui-profile.conf；ISTORE=0 时完全跳过注入
@@ -546,7 +656,11 @@ cmd_verify() {
     local mans mp
     mans="$(find "$BIN" -maxdepth 1 -type f -name '*.manifest' 2>/dev/null | tr '\n' ' ')"
     if [ -n "$mans" ]; then
-      for mp in luci-theme-${THEME} luci-app-quickstart quickstart; do
+      local home_pkgs="luci-theme-${THEME}"
+      if qs_supported; then
+        home_pkgs="$home_pkgs luci-app-quickstart quickstart"
+      fi
+      for mp in $home_pkgs; do
         grep -qs "^${mp} " $mans || { echo "::error::[zero-common] manifest 里没有 ${mp}"; missing=1; }
       done
       grep -qs '^luci-compat ' $mans || echo "::warning::[zero-common] manifest 里未见 luci-compat（架构/依赖原因）"
@@ -561,6 +675,10 @@ cmd_verify() {
   [ "$missing" -eq 0 ] || die "校验失败"
   log "校验通过：${THEME} + LuCI + ${LANG} + ${HOMEPAGE} + ${PKG_FORMAT^^} 已落地"
 }
+
+# 四个子命令各自在本进程内独立执行，这里统一按架构能力裁剪首页包，
+# 保证 prepare/config/force/verify 看到的是同一套 PKG_HOME/HOMEPAGE 值。
+apply_home_capability
 
 case "$CMD" in
   prepare) cmd_prepare ;;
