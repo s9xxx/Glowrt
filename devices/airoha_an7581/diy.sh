@@ -5,7 +5,16 @@ shopt -s extglob
 
 rm -rf target/linux/generic target/linux/airoha package/kernel package/firmware package/boot
 
-git_clone_path airoha-gemtek-xr1710g https://github.com/akorshun/openwrt target/linux/generic target/linux/airoha package/boot package/firmware package/kernel
+# airoha 相关目录改用 pbs05/ponwrt，而不是 akorshun/openwrt。
+# 原因：airoha-xpon / airoha-pon-* 这些 PON 驱动依赖 include/linux/airoha-eth.h，
+# 该头文件由 ponwrt 的 target/linux/airoha/patches-6.18/922-net-airoha-add-AN7581-
+# PON-data-and-control-paths.patch 引入（配套还有 9xx/3xx 系列 80 多个补丁，
+# 补丁链彼此依赖，单独摘一个打不上）。akorshun 的 airoha 目录只有 164 个补丁，
+# 缺这 83 个，实测报：
+#   airoha-xpon-main.c:4:10: fatal error: linux/airoha-eth.h: No such file or directory
+#   ERROR: package/feeds/pon_drivers/airoha-xpon failed to build
+#（run 50833553288/50844393931/50859959923/50940443599 均失败在这里）
+git_clone_path master https://github.com/pbs05/ponwrt target/linux/generic target/linux/airoha package/kernel package/firmware package/boot
 
 # 内核 6.18.64 引入 ARM64_MTE 新符号；非交互 syncconfig 遇到 (NEW) 提示会直接 Error 1。
 # 并行 make 会吞掉 (NEW) 输出，kernel-align 兜底解析不到，故在 clone 源码后直接固化到内核配置。
@@ -27,8 +36,10 @@ fi
 
 git_clone_path master https://github.com/coolsnowwolf/lede target/linux/generic/hack-6.18
 
-wget -N https://github.com/akorshun/openwrt/raw/refs/heads/airoha-gemtek-xr1710g/include/kernel.mk -P include/
-wget -N https://github.com/akorshun/openwrt/raw/refs/heads/airoha-gemtek-xr1710g/include/netfilter.mk -P include/
+# kernel.mk / netfilter.mk 与上面 clone 的 airoha 目录必须同源，否则内核
+# 构建参数与补丁期望不一致（ponwrt 的 airoha 补丁按它自己的 include 写的）。
+wget -N https://github.com/pbs05/ponwrt/raw/refs/heads/master/include/kernel.mk -P include/
+wget -N https://github.com/pbs05/ponwrt/raw/refs/heads/master/include/netfilter.mk -P include/
 wget -N https://raw.githubusercontent.com/coolsnowwolf/lede/master/target/linux/generic/pending-6.18/613-netfilter_optional_tcp_window_check.patch -P target/linux/generic/pending-6.18/
 
 rm -rf package/feeds/kiddin9/{quectel_QMI_WWAN,simcom_QMI_WWAN,fibocom_QMI_WWAN,quectel_MHI,rkp-ipid} package/feeds/packages/{v4l2loopback,libpfring,xtables-addons}
