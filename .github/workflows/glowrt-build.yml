@@ -535,7 +535,7 @@ jobs:
           VERSION='25.12'; PREFIX=f'Glowrt-{VERSION}-'
           date=sys.argv[1]; default_dev=sys.argv[2]; d=sys.argv[3]
           TYPES=('squashfs-sysupgrade','squashfs-factory','initramfs-kernel','initramfs','sysupgrade','factory','kernel','rootfs','sdcard','emmc','squashfs','ubi','trx','chk','stock','ubootmod')
-          EXTS=('.bin','.itb','.img','.gz','.ubi','.tar','.vmdk','.zip','.trx','.chk')
+          EXTS=('.bin','.fip','.itb','.img','.gz','.ubi','.tar','.vmdk','.zip','.trx','.chk')
           def keep(n): return bool(re.search(r'(^sha256sums|buildinfo$|\.manifest$|profiles\.json$|^packages)',n))
           for n in sorted(os.listdir(d)):
               src=os.path.join(d,n)
