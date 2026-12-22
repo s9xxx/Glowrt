@@ -34,7 +34,26 @@ if [ -f "$AIROHA_GENERIC_MTE" ] && grep -qE '^# CONFIG_ARM64_MTE is not set' "$A
 fi
 fi
 
+# hack-6.18 只认 lede 的版本。注意 git_clone_path 用的是 cp -rn（不覆盖已有文件），
+# 上面第 17 行已经把 ponwrt 的 hack-6.18 复制进来了，所以这里 clone lede 只会
+# **追加**同名不同名的补丁，不会替换 ponwrt 那份。两边对同一批 netfilter 源码
+# 各有一个 952 补丁：
+#   ponwrt: 952-net-conntrack-events-support-multiple-registrant.patch
+#   lede  : 952-add-net-conntrack-events-support-multiple-registrant.patch
+# 两个都会被执行，第二个面对已被第一个改过的源码必然 hunk FAILED：
+#   Hunk #2 FAILED at 76. ... Patch failed! Please fix .../952-net-conntrack-....
+#   make[3]: *** [.../linux-6.18.67/.prepared] Error 1
+#   ERROR: toolchain/kernel-headers failed to build.
+#（run 50970903601）先清掉 ponwrt 那份再拉 lede 的。
+rm -rf target/linux/generic/hack-6.18
 git_clone_path master https://github.com/coolsnowwolf/lede target/linux/generic/hack-6.18
+# 双保险：清掉 ponwrt 特有的 952-net-* 命名（若上游改名或残留）
+rm -f target/linux/generic/hack-6.18/952-net-conntrack-events-support-multiple-registrant.patch
+
+# ponwrt 的 hack-6.18 里还有一批 lede 没有的补丁（830~835 drm/video 模块化、
+# 906~908 dma_buf、921 bootargs、951 tcp-bbr3 等），它们依赖 ponwrt 自己的
+# 内核改动，在 lede 的 hack 集上不成立，已随上面的 rm -rf 一并去掉。
+# 若后续发现 airoha 功能依赖其中某个，再单独按需补回。
 
 # kernel.mk / netfilter.mk 与上面 clone 的 airoha 目录必须同源，否则内核
 # 构建参数与补丁期望不一致（ponwrt 的 airoha 补丁按它自己的 include 写的）。
