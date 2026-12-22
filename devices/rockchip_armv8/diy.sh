@@ -30,6 +30,41 @@ wget -N https://github.com/immortalwrt/immortalwrt/raw/refs/heads/master/target/
 
 sed -i "/KernelPackage,ptp/d" package/kernel/linux/modules/other.mk
 
+# rockchip 的 drm-rockchip 来自 lede（下面 git_clone_path 会整体替换 target/linux/rockchip），
+# 而 lede 的 modules.mk 里 drm-rockchip 依赖 +kmod-cec-core：
+#   DEPENDS:=@TARGET_rockchip +kmod-backlight +kmod-cec-core ...
+# 但 Glowrt 基座 package/kernel/linux/modules/video.mk 里**没有** cec-core 定义，
+# 于是出现无主依赖，打包时校验库依赖失败：
+#   Package kmod-drm-rockchip is missing dependencies for the following libraries: cec.ko
+#   make[3]: *** [target/linux/rockchip/modules.mk:52: .../kmod-drm-rockchip_...ipk] Error 1
+#   ERROR: package/kernel/linux failed to build.
+# 构建日志里也有直接提示：
+#   WARNING: Makefile 'package/kernel/linux/Makefile' has a dependency on
+#            'kmod-cec-core', which does not exist
+# cec.ko（drivers/media/cec/core/cec.ko）本身随内核编译，这里只需补上包定义，
+# 让依赖关系成立、模块被正确归入 ipk 并声明 lib 依赖。
+if ! grep -q 'define KernelPackage/cec-core' package/kernel/linux/modules/video.mk; then
+  cat >> package/kernel/linux/modules/video.mk <<'CEOF'
+
+# [glowrt] CEC framework —— lede 的 drm-rockchip 依赖 +kmod-cec-core，
+# 基座 video.mk 缺此定义会导致 kmod-drm-rockchip 打包时库依赖校验失败
+# （cec.ko 无归属）。定义照搬 coolsnowwolf/lede。
+define KernelPackage/cec-core
+  SUBMENU:=$(VIDEO_MENU)
+  TITLE:=CEC framework
+  HIDDEN:=1
+  KCONFIG:=CONFIG_CEC_CORE
+  FILES:=$(LINUX_DIR)/drivers/media/cec/core/cec.ko
+  AUTOLOAD:=$(call AutoProbe,cec)
+endef
+
+define KernelPackage/cec-core/description
+  CEC framework.
+endef
+
+CEOF
+fi
+
 rm -rf target/linux/rockchip/armv8/base-files/etc/uci-defaults/13_opkg_update package/feeds/kiddin9/*_QMI_WWAN
 
 sed -i -e 's,kmod-r8168,kmod-r8169,g' target/linux/rockchip/image/armv8.mk
