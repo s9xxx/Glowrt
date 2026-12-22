@@ -461,14 +461,30 @@ jobs:
           set -e
           OUT="$GITHUB_WORKSPACE/out"
           mkdir -p "$OUT"
-          # 覆盖各平台镜像命名：.bin / .bin.gz / .img.gz / .itb / factory / sdcard / emmc
-          # mt7623 unielec: sysupgrade.itb + emmc.img.gz；legacy: sysupgrade.bin.gz
+          # 覆盖各平台镜像命名。以前只列了 sysupgrade/factory/sdcard/emmc 四类，
+          # 漏掉 x86：它的产物是 <dist>-<ver>-x86-64-combined.img.gz 与
+          # -combined-efi.img.gz（见 target/linux/x86/image/Makefile 的
+          # IMAGE/combined.img.gz、IMAGE/combined-efi.img.gz，以及
+          # include/image.mk 的 IMG_COMBINED:=$(IMG_PREFIX)-combined），
+          # 一个都不匹配上面的模式，于是 files 为空、报「没有产出固件」。
+          # x86 因此 5 次运行从未成功过（50662203849/50705710607/50850358195/
+          # 50940456728/50970913074）——其实编译和镜像都已经生成，只是没被收集。
+          # 现补上 combined、以及 efiboot/efi/boot 等变体；
+          # 同时收窄排除规则，避免把 *.buildinfo / *.manifest 等元数据也拷进去。
           find bin/targets -type f \
             \( -name '*sysupgrade*.bin' -o -name '*sysupgrade*.bin.gz' \
                -o -name '*sysupgrade*.img.gz' -o -name '*sysupgrade*.itb' \
                -o -name '*factory*.bin' -o -name '*factory*.img.gz' \
-               -o -name '*sdcard*.img.gz' -o -name '*emmc*.img.gz' \) \
-            ! -name '*.json' -exec cp -f {} "$OUT"/ \;
+               -o -name '*sdcard*.img.gz' -o -name '*emmc*.img.gz' \
+               -o -name '*-combined.img' -o -name '*-combined.img.gz' \
+               -o -name '*-combined-efi.img' -o -name '*-combined-efi.img.gz' \
+               -o -name '*-combined.vdi' -o -name '*-combined.vmdk' \
+               -o -name '*-combined.vhdx' \
+               -o -name '*-rootfs.img.gz' \
+               -o -name '*.bin' -o -name '*.trx' -o -name '*.itb' \) \
+            ! -name '*.json' ! -name '*.buildinfo' ! -name '*.manifest' \
+            ! -name '*.ipk' ! -name '*.apk' ! -name 'Packages*' \
+            -exec cp -f {} "$OUT"/ \;
           shopt -s nullglob
           files=("$OUT"/*)
           [ "${#files[@]}" -gt 0 ] || { echo "::error::没有产出固件"; exit 1; }
