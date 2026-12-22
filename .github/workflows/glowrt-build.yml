@@ -365,7 +365,7 @@ jobs:
               ver="${ver#linux-}"
               ver="${ver%%-*}"
               ver="${ver%.*}"
-              # 优先用内核实际版本对应的 config-<ver>；该文件不存在时再退回 config-default
+              # 优先用内核实际版本对应的 config-<ver>；不存在时退回 config-default
               cands=""
               if [ -n "$sub" ]; then
                 for c in "target/linux/$board/$sub/config-$ver" \
@@ -382,38 +382,20 @@ jobs:
                 continue
               fi
               karch="$(karch_of "$d")"
-              # 兜底：ARM64_MTE 依赖的 AS_HAS_ARMV8_5/ARM64_AS_HAS_MTE 探针在 CI 下不稳定，
-              # config 层补 =y 仍会被 syncconfig 标 (NEW) 强制交互输入（非交互直接 Error 1）。
-              # 直接去掉该符号的 prompt（bool "..." -> def_bool y），syncconfig 便不再询问；
-              # 仅命中该 prompt 时才改，其他内核/机型不受影响，且重复执行幂等。
-              if [ -f "$d/arch/arm64/Kconfig" ] && grep -q 'bool "Memory Tagging Extension support"' "$d/arch/arm64/Kconfig"; then
-                sed -i 's/bool "Memory Tagging Extension support"/def_bool y/' "$d/arch/arm64/Kconfig"
-                echo "  [kernel-sync] patched ARM64_MTE prompt -> def_bool y in $d"
-                wrote=$((wrote+1))
-              fi
+              # 关键：先给 olddefconfig 之前的 .config 拍快照，跑完做差集。
+              # 差集里的符号才是 syncconfig 无法确定、必须显式写出的那批
+              # （实测 ipq53xx 只有 ARM64_MTE，an7581 只有 SHADOW_CALL_STACK，
+              #  每个 target 遇到的符号都不一样，所以不能硬编码某几个）。
+              python3 .github/workflows/scripts/kernel-align.py --snapshot "$d/.config" || true
               echo "  [kernel-sync] olddefconfig ARCH=$karch $d"
               make -C "$d" ARCH="$karch" olddefconfig < /dev/null 2>&1 | tail -15 || true
-              # 从失败日志里解析出真正触发 (NEW) 交互的符号名，只补这几个。
-              # 不能把 olddefconfig 产物里的"目标配置未列出"符号全补上：内核实际
-              # 有 3900+ 个符号，而 config-6.18 只描述与默认值不同的 600~700 个，
-              # 差值属于正常情况；全量写回会污染源配置文件（历史事故 3910 个）。
-              # 日志格式：  Memory Tagging Extension support (ARM64_MTE) [Y/n/?] (NEW)
-              NEW_SYMBOLS="$( { grep -oE '\([A-Z][A-Z0-9_]+\).*\[.*\] \(NEW\)' build.log || true; \
-                               grep -oE '^[[:space:]]*[A-Z][A-Z0-9_]+ \[[^]]*\] \(NEW\)' build.log || true; } \
-                             | sed -E 's/^\(([A-Z0-9_]+)\).*/\1/; s/^[[:space:]]*([A-Z0-9_]+).*/\1/' \
-                             | sort -u | paste -sd, - )"
-              if [ -n "$NEW_SYMBOLS" ]; then
-                echo "  [kernel-sync] 日志中的 (NEW) 符号: $NEW_SYMBOLS"
-              else
-                echo "  [kernel-sync] 未从日志解析到 (NEW) 符号名，退化为按缺失符号补齐"
-              fi
-              NEW_SYMBOLS="$NEW_SYMBOLS" python3 .github/workflows/scripts/kernel-align.py "$d/.config" $cands
+              python3 .github/workflows/scripts/kernel-align.py "$d/.config" $cands
               rc=$?
               [ "$rc" -eq 10 ] && wrote=$((wrote+1))
             done
             echo "  [kernel-sync] 处理内核目录数: $n，补齐符号的配置数: $wrote"
             rm -f tmp/.packageinfo tmp/.config-package.in
-            # 只有真的补进了新符号才值得重跑整轮编译。不能看 git status：
+            # 只有真的补进了符号才值得重跑整轮编译。不能看 git status：
             # 部分机型的 diy.sh 会整体 rm -rf 再 clone target/linux/<board>，
             # 工作区本来就脏，那个判断恒为真，等于没有保护。
             [ "$wrote" -gt 0 ]
