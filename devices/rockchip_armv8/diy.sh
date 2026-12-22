@@ -1,7 +1,62 @@
 #!/bin/bash
 
+# 注意：本脚本被 workflow 以 `bash devices/$TARGET/diy.sh` 调用，外层是
+# `set -euo pipefail`。这里显式不开 set -e（保持历史行为），但所有关键步骤
+# 都自己判断成败，避免中途静默退出——之前 cec-core 注入放在文件后半段，
+# 前面任一 wget/git_clone_path 返回非零就会在注入之前退出（run 50974782590
+# 实测 diy 步骤只跑了 4 秒就结束，注入没执行，cec.ko 依赖照样报错）。
 shopt -s extglob
 SHELL_FOLDER=$(dirname $(readlink -f "$0"))
+
+# ---------------------------------------------------------------------------
+# cec-core 模块定义（必须在最前面做，不依赖后面的 clone/wget 是否成功）
+#
+# 背景：rockchip 的 drm-rockchip 来自 lede（下面 git_clone_path 会整体替换
+# target/linux/rockchip），lede 的 modules.mk 里写的是
+#   DEPENDS:=@TARGET_rockchip +kmod-backlight +kmod-cec-core ...
+# 而 Glowrt 基座 package/kernel/linux/modules/video.mk 里没有 cec-core 定义，
+# 于是 kmod-cec-core 成为无主依赖：cec.ko 被编译出来却没有归属包，
+# kmod-drm-rockchip 引用其符号时库依赖校验失败：
+#   Package kmod-drm-rockchip is missing dependencies for the following libraries:
+#   cec.ko
+#   make[3]: *** [target/linux/rockchip/modules.mk:52: .../kmod-drm-rockchip_....ipk] Error 1
+#   ERROR: package/kernel/linux failed to build.
+# 更早的日志也直接提示过：
+#   WARNING: Makefile 'package/kernel/linux/Makefile' has a dependency on
+#            'kmod-cec-core', which does not exist
+# cec.ko（drivers/media/cec/core/cec.ko）随内核一起编译，这里只需补包定义。
+# ---------------------------------------------------------------------------
+GLOWRT_VIDEO_MK="package/kernel/linux/modules/video.mk"
+if [ -f "$GLOWRT_VIDEO_MK" ] && ! grep -q 'define KernelPackage/cec-core' "$GLOWRT_VIDEO_MK"; then
+  if cat >> "$GLOWRT_VIDEO_MK" <<'CEOF'
+
+# [glowrt] CEC framework —— lede 的 drm-rockchip 依赖 +kmod-cec-core，
+# 基座 video.mk 缺此定义会导致 kmod-drm-rockchip 打包时库依赖校验失败
+# （cec.ko 无归属）。定义照搬 coolsnowwolf/lede。
+define KernelPackage/cec-core
+  SUBMENU:=$(VIDEO_MENU)
+  TITLE:=CEC framework
+  HIDDEN:=1
+  KCONFIG:=CONFIG_CEC_CORE
+  FILES:=$(LINUX_DIR)/drivers/media/cec/core/cec.ko
+  AUTOLOAD:=$(call AutoProbe,cec)
+endef
+
+define KernelPackage/cec-core/description
+  CEC framework.
+endef
+
+CEOF
+  then
+    echo "[ok] 已向 $GLOWRT_VIDEO_MK 注入 cec-core 模块定义"
+  else
+    echo "::error::[rockchip] 注入 cec-core 失败（$GLOWRT_VIDEO_MK 不可写）"
+  fi
+elif [ -f "$GLOWRT_VIDEO_MK" ]; then
+  echo "[ok] $GLOWRT_VIDEO_MK 已含 cec-core，跳过注入"
+else
+  echo "::warning::[rockchip] $GLOWRT_VIDEO_MK 不存在，无法注入 cec-core"
+fi
 
 #bash $SHELL_FOLDER/../common/kernel_6.6.sh
 
@@ -30,40 +85,6 @@ wget -N https://github.com/immortalwrt/immortalwrt/raw/refs/heads/master/target/
 
 sed -i "/KernelPackage,ptp/d" package/kernel/linux/modules/other.mk
 
-# rockchip 的 drm-rockchip 来自 lede（下面 git_clone_path 会整体替换 target/linux/rockchip），
-# 而 lede 的 modules.mk 里 drm-rockchip 依赖 +kmod-cec-core：
-#   DEPENDS:=@TARGET_rockchip +kmod-backlight +kmod-cec-core ...
-# 但 Glowrt 基座 package/kernel/linux/modules/video.mk 里**没有** cec-core 定义，
-# 于是出现无主依赖，打包时校验库依赖失败：
-#   Package kmod-drm-rockchip is missing dependencies for the following libraries: cec.ko
-#   make[3]: *** [target/linux/rockchip/modules.mk:52: .../kmod-drm-rockchip_...ipk] Error 1
-#   ERROR: package/kernel/linux failed to build.
-# 构建日志里也有直接提示：
-#   WARNING: Makefile 'package/kernel/linux/Makefile' has a dependency on
-#            'kmod-cec-core', which does not exist
-# cec.ko（drivers/media/cec/core/cec.ko）本身随内核编译，这里只需补上包定义，
-# 让依赖关系成立、模块被正确归入 ipk 并声明 lib 依赖。
-if ! grep -q 'define KernelPackage/cec-core' package/kernel/linux/modules/video.mk; then
-  cat >> package/kernel/linux/modules/video.mk <<'CEOF'
-
-# [glowrt] CEC framework —— lede 的 drm-rockchip 依赖 +kmod-cec-core，
-# 基座 video.mk 缺此定义会导致 kmod-drm-rockchip 打包时库依赖校验失败
-# （cec.ko 无归属）。定义照搬 coolsnowwolf/lede。
-define KernelPackage/cec-core
-  SUBMENU:=$(VIDEO_MENU)
-  TITLE:=CEC framework
-  HIDDEN:=1
-  KCONFIG:=CONFIG_CEC_CORE
-  FILES:=$(LINUX_DIR)/drivers/media/cec/core/cec.ko
-  AUTOLOAD:=$(call AutoProbe,cec)
-endef
-
-define KernelPackage/cec-core/description
-  CEC framework.
-endef
-
-CEOF
-fi
 
 rm -rf target/linux/rockchip/armv8/base-files/etc/uci-defaults/13_opkg_update package/feeds/kiddin9/*_QMI_WWAN
 
