@@ -27,7 +27,12 @@ SHELL_FOLDER=$(dirname $(readlink -f "$0"))
 # cec.ko（drivers/media/cec/core/cec.ko）随内核一起编译，这里只需补包定义。
 # ---------------------------------------------------------------------------
 GLOWRT_VIDEO_MK="package/kernel/linux/modules/video.mk"
-if [ -f "$GLOWRT_VIDEO_MK" ] && ! grep -q 'define KernelPackage/cec-core' "$GLOWRT_VIDEO_MK"; then
+# 判据用 $(eval $(call KernelPackage,cec-core)) 而不是 define 是否存在：
+# 只写 define 而没有这一行 eval，宏不会展开、包不会注册，kmod-cec-core 依然
+# 是"不存在的依赖"（run 50990502549 就是这么白注入了 —— 日志里明明打了
+# "[ok] 已向 ... 注入 cec-core"，编译时 WARNING 却还在）。
+# 用 eval 行做判据可自动修复"只注入了半截"的旧状态。
+if [ -f "$GLOWRT_VIDEO_MK" ] && ! grep -qE '^\$\(eval \$\(call KernelPackage,cec-core\)\)$' "$GLOWRT_VIDEO_MK"; then
   if cat >> "$GLOWRT_VIDEO_MK" <<'CEOF'
 
 # [glowrt] CEC framework —— lede 的 drm-rockchip 依赖 +kmod-cec-core，
@@ -46,6 +51,7 @@ define KernelPackage/cec-core/description
   CEC framework.
 endef
 
+$(eval $(call KernelPackage,cec-core))
 CEOF
   then
     echo "[ok] 已向 $GLOWRT_VIDEO_MK 注入 cec-core 模块定义"
