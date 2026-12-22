@@ -305,14 +305,25 @@ jobs:
           # 这类错误不会让编译失败，只会把整个 target 的全部机型都打进同一个
           # Release（实测单机型 Release 里出现 170+ 个无关固件，ruijie_5in1 更是
           # 240 个），事后极难清理，所以在这里就拦下来。
+          # 区分两种合法写法：
+          #   A. 精选少量机型 -> 关掉 ALL_PROFILES，只列少数 =y
+          #   B. 全 target 机型 -> 不关 ALL_PROFILES，用逐条 =n 排除个别机型
+          #      （ramips_mt7621 用 46 条 =n 与官方清单对齐，rockchip_armv8 /
+          #        mediatek_mt7622 同理）
+          # 真正要拦的是第三种：既没关 ALL_PROFILES、又写了 =y 的"精选"意图，
+          # 结果 defconfig 把整个 target 都展开（vendor_s20_s20l 一台机器
+          # 展开出 175 个固件、ruijie_5in1 更是 240 个）。
           _devs=$(grep -cE '^CONFIG_TARGET_DEVICE_[^=]+=y$' .config || true)
-          if grep -qE '^CONFIG_TARGET_ALL_PROFILES=y$' .config && [ "${_devs:-0}" -gt 3 ]; then
-            echo "::error::ALL_PROFILES 未关闭，本 job 将编译 ${_devs} 个机型。"
+          _cfg_yes=$(grep -cE '^CONFIG_TARGET_DEVICE_[^=]+=y$' "devices/$TARGET/.config" || true)
+          _cfg_no=$(grep -cE '^CONFIG_TARGET_DEVICE_[^=]+=n$' "devices/$TARGET/.config" || true)
+          if grep -qE '^CONFIG_TARGET_ALL_PROFILES=y$' .config && \
+             [ "${_devs:-0}" -gt 3 ] && [ "${_cfg_yes:-0}" -gt 0 ]; then
+            echo "::error::ALL_PROFILES 未关闭，本 job 将编译 ${_devs} 个机型，但配方只写了 ${_cfg_yes} 个 =y 机型。"
             echo "::error::请在 devices/$TARGET/.config 加一行： # CONFIG_TARGET_ALL_PROFILES is not set"
             grep -E '^CONFIG_TARGET_DEVICE_[^=]+=y$' .config | head -10 || true
             exit 1
           fi
-          echo "[ok] 待编译机型数: ${_devs:-0}"
+          echo "[ok] 待编译机型数: ${_devs:-0}（配方: =y ${_cfg_yes} / =n ${_cfg_no}）"
 
           # 私有机型：从其 config.fragment 逐项校验 WiFi 包（保证网络里有无线）
           if [ -n "${VENDOR_PACK:-}" ]; then
