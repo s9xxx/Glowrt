@@ -243,7 +243,18 @@ jobs:
         run: |
           set -o pipefail
           for i in 1 2 3; do
-            if ./scripts/feeds update -a && ./scripts/feeds install -a; then echo "[ok] feeds 完成"; exit 0; fi
+            if ./scripts/feeds update -a && ./scripts/feeds install -a; then
+              echo "[ok] feeds 完成"
+              # 上游 openwrt-25.12 feeds 2026-12-23 引入 Kconfig 自依赖包
+              # （symbol PACKAGE_x depends on PACKAGE_x），make defconfig 会直接
+              # 报错并生成 0 机型的空 .config，影响所有 target。这些包均非固件
+              # 必需，移除对应 feeds 软链即可让 Kconfig 恢复正常。
+              for p in dnsdist dnsdist-full knot-resolver mpd-full openappid snort3 luci-app-weechat; do
+                find package/feeds -maxdepth 2 -type l -name "$p" -print -delete
+              done
+              echo "[ok] 已清理上游自依赖包"
+              exit 0
+            fi
             echo "::warning::feeds 第 $i 次失败"; rm -rf feeds; sleep 15
           done
           echo "::error::feeds update/install 连续失败"; exit 1
