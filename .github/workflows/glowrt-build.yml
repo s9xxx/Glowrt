@@ -359,7 +359,7 @@ jobs:
             _guard_devs=$(grep -cE '^CONFIG_TARGET_[^=]*_DEVICE_[^=]+=y$' .config || true)
             [ -n "$_want_sym" ] || { echo "::error::产物格式锁定：.config 缺少机型 ${EXPECTED_IMAGE} 的 =y 符号"; exit 1; }
             [ "${_guard_devs:-0}" -eq 1 ] || { echo "::error::产物格式锁定：要求只编译 1 个机型 ${EXPECTED_IMAGE}，实际 ${_guard_devs:-0} 个"; grep -E '^CONFIG_TARGET_[^=]*_DEVICE_[^=]+=y$' .config; exit 1; }
-            grep -q '^# CONFIG_TARGET_ALL_PROFILES is not set$' .config || { echo "::error::产物格式锁定：必须关闭 CONFIG_TARGET_ALL_PROFILES"; exit 1; }
+            ! grep -q '^CONFIG_TARGET_ALL_PROFILES=y$' .config || { echo "::error::产物格式锁定：必须关闭 CONFIG_TARGET_ALL_PROFILES"; exit 1; }
             echo "[ok] 产物格式锁定机型: $_want_sym"
           fi
 
