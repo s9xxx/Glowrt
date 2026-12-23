@@ -249,7 +249,8 @@ jobs:
               # （symbol PACKAGE_x depends on PACKAGE_x），make defconfig 会直接
               # 报错并生成 0 机型的空 .config，影响所有 target。这些包均非固件
               # 必需，移除对应 feeds 软链即可让 Kconfig 恢复正常。
-              for p in dnsdist dnsdist-full knot-resolver mpd-full openappid snort3 luci-app-weechat; do
+              # 注意 mpd-full 是 mpd Makefile 的变体包，没有独立软链，必须删 mpd
+              for p in dnsdist knot-resolver mpd openappid snort3 luci-app-weechat; do
                 find package/feeds -maxdepth 2 -type l -name "$p" -print -delete
               done
               echo "[ok] 已清理上游自依赖包"
