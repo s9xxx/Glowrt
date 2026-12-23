@@ -31,4 +31,7 @@ jobs:
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
       airoha_tune: true
+      # 锁定 Nokia XG-040G-MD-UBI 可刷 ITB 格式（sysupgrade.itb + initramfs-recovery.itb），
+      # 与 run 51089988240 / Glowrt-25.12-airoha_an7581-20261223 产物一致，防止刷不进去
+      expected_image: nokia_xg-040g-md-ubi
     secrets: inherit

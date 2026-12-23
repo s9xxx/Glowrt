@@ -67,6 +67,11 @@ on:
         required: false
         default: ''
         type: string
+      expected_image:
+        description: 锁定可刷机型的产物格式（如 nokia_xg-040g-md-ubi）；设置后只接受该机型的 sysupgrade.itb + initramfs-recovery.itb
+        required: false
+        default: ''
+        type: string
   workflow_dispatch:
     inputs:
       target:
@@ -103,6 +108,11 @@ on:
         required: false
         default: ''
         type: string
+      expected_image:
+        description: 锁定可刷机型的产物格式（可选）
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -126,6 +136,7 @@ env:
   DEVICE_GROUP_TOTAL: ${{ inputs.device_group_total || '' }}
   RELEASE_SUFFIX: ${{ inputs.release_suffix || '' }}
   CACHE_KEY: ${{ inputs.cache_key || inputs.release_suffix || inputs.device || 'all' }}
+  EXPECTED_IMAGE: ${{ inputs.expected_image || '' }}
   CCACHE_DIR: ${{ github.workspace }}/.ccache
   CCACHE_MAXSIZE: 8G
   CCACHE_COMPRESS: "true"
@@ -325,6 +336,18 @@ jobs:
           fi
           echo "[ok] 待编译机型数: ${_devs:-0}（配方: =y ${_cfg_yes} / =n ${_cfg_no}）"
 
+          # 可刷产物格式锁定：部分平台（如 airoha_an7581 的 Nokia XG-040G-MD-UBI）
+          # 只有特定机型的 sysupgrade.itb 能刷进真机；一旦 ALL_PROFILES 泄漏或配方
+          # 被改成其他机型，就会编出 sysupgrade.bin / evb 镜像导致刷不进去。
+          # 编译前先拦，避免浪费数小时并发布不可刷的 Release。
+          if [ -n "${EXPECTED_IMAGE:-}" ]; then
+            _want_sym=$(grep -E "^CONFIG_TARGET_DEVICE_[^=]*_DEVICE_${EXPECTED_IMAGE}=y$" .config || true)
+            [ -n "$_want_sym" ] || { echo "::error::产物格式锁定：.config 缺少机型 ${EXPECTED_IMAGE} 的 =y 符号"; exit 1; }
+            [ "${_devs:-0}" -eq 1 ] || { echo "::error::产物格式锁定：要求只编译 1 个机型 ${EXPECTED_IMAGE}，实际 ${_devs:-0} 个"; grep -E '^CONFIG_TARGET_DEVICE_[^=]+=y$' .config; exit 1; }
+            grep -q '^# CONFIG_TARGET_ALL_PROFILES is not set$' .config || { echo "::error::产物格式锁定：必须关闭 CONFIG_TARGET_ALL_PROFILES"; exit 1; }
+            echo "[ok] 产物格式锁定机型: $_want_sym"
+          fi
+
           # 私有机型：从其 config.fragment 逐项校验 WiFi 包（保证网络里有无线）
           if [ -n "${VENDOR_PACK:-}" ]; then
             bash devices/common/vendor-pack.sh wifi-check . "$VENDOR_PACK" .config
@@ -488,6 +511,24 @@ jobs:
           shopt -s nullglob
           files=("$OUT"/*)
           [ "${#files[@]}" -gt 0 ] || { echo "::error::没有产出固件"; exit 1; }
+          # 可刷产物格式锁定：只接受目标机型的 squashfs-sysupgrade.itb +
+          # initramfs-recovery.itb（与 Glowrt-25.12-airoha_an7581-20261223 一致）。
+          # 一旦混入 .bin / .img / 其他机型镜像，立即失败，不发刷不进去的 Release。
+          if [ -n "${EXPECTED_IMAGE:-}" ]; then
+            _sys=(); _rec=(); _bad=()
+            for _f in "${files[@]}"; do
+              _n=$(basename "$_f")
+              case "$_n" in
+                *"${EXPECTED_IMAGE}"*squashfs-sysupgrade.itb) _sys+=("$_n") ;;
+                *"${EXPECTED_IMAGE}"*initramfs-recovery.itb) _rec+=("$_n") ;;
+                *) _bad+=("$_n") ;;
+              esac
+            done
+            [ "${#_sys[@]}" -eq 1 ] || { echo "::error::产物格式锁定：应恰好 1 个 ${EXPECTED_IMAGE} 的 squashfs-sysupgrade.itb，实际 ${#_sys[@]} 个"; exit 1; }
+            [ "${#_rec[@]}" -eq 1 ] || { echo "::error::产物格式锁定：应恰好 1 个 ${EXPECTED_IMAGE} 的 initramfs-recovery.itb，实际 ${#_rec[@]} 个"; exit 1; }
+            [ "${#_bad[@]}" -eq 0 ] || { echo "::error::产物格式锁定：检出与可刷格式不符的镜像: ${_bad[*]}"; exit 1; }
+            echo "[ok] 产物格式锁定通过: ${_sys[0]} + ${_rec[0]}"
+          fi
           # 同一 target 会同时产出 sysupgrade 完整 manifest 与 recovery/initramfs 极简 manifest；
           # 优先选含 luci-theme-argon 的那份，避免 head -1 取到极简 manifest 误报缺包。
           BIN=""

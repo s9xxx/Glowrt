@@ -20,4 +20,5 @@ jobs:
       make_release: ${{ inputs.make_release != false }}
       tag_prefix: Glowrt-25.12
       airoha_tune: true
+      expected_image: nokia_xg-040g-md-ubi
     secrets: inherit
