@@ -35,6 +35,6 @@ jobs:
     uses: ./.github/workflows/glowrt-build.yml
     with:
       target: ${{ matrix.target }}
-      make_release: ${{ inputs.make_release != false }}
+      make_release: true
       tag_prefix: Glowrt-25.12
     secrets: inherit
