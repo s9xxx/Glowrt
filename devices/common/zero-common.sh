@@ -384,6 +384,22 @@ EOT
 }
 exit 0
 SH
+  # 无线兜底：刷机保留旧配置 / 首次未生成 /etc/config/wireless 时，重新探测并启用无线。
+  # 用带引号的 heredoc，避免构建期展开路由器运行期变量。
+  cat > files/etc/uci-defaults/zzz-wifi-enable <<'SH'
+#!/bin/sh
+if [ -x /sbin/wifi ]; then
+	if ! uci -q show wireless | grep -q '=wifi-device'; then
+		/sbin/wifi config >/dev/null 2>&1 || true
+	fi
+	for _wifidev in $(uci -q show wireless 2>/dev/null | sed -n 's/^wireless\.\([^.]*\)\.disabled=.*/\1/p'); do
+		uci -q set "wireless.${_wifidev}.disabled=0"
+	done
+	uci -q changes wireless >/dev/null 2>&1 && uci -q commit wireless
+fi
+exit 0
+SH
+  chmod 755 files/etc/uci-defaults/zzz-wifi-enable
   chmod 755 files/etc/uci-defaults/zzz-zero-defaults
   # 清掉旧 vantage 主题强制脚本，避免覆盖 argon
   rm -f files/etc/uci-defaults/99-luci-theme-vantage \
@@ -610,6 +626,18 @@ check_mtk798x_wifi() {
   grep -qE '^CONFIG_PACKAGE_(wpad-basic-mbedtls|wpad-openssl|wpad-wolfssl|hostapd)=[ym]$' "$CFG" \
     || { echo "::error::[zero-common] mtk798x 缺 wpad/hostapd，WiFi 无法启用"; missing=1; }
   log "mtk798x WiFi：开源 mt76 栈校验通过"
+  # 产物级校验：仅 .config 选中不够，必须确认最终镜像 manifest 里真装进了无线驱动
+  if [ -n "${BIN:-}" ] && [ -d "$BIN" ]; then
+    local mans drv_in_img=0
+    mans="$(find "$BIN" -maxdepth 1 -type f -name '*.manifest' 2>/dev/null | tr '\n' ' ')"
+    if [ -n "$mans" ]; then
+      for d in kmod-mt7915e kmod-mt7996e kmod-mt7992 kmod-mt7990 kmod-mt7988; do
+        grep -qs "^${d} " $mans && { drv_in_img=1; break; }
+      done
+      [ "$drv_in_img" -eq 1 ] \
+        || { echo "::error::[zero-common] 产物 manifest 中无 mt76 无线驱动，刷机后将无无线"; missing=1; }
+    fi
+  fi
 }
 
 cmd_verify() {
