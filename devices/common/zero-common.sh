@@ -635,7 +635,11 @@ check_mtk798x_wifi() {
         grep -qs "^${d} " $mans && { drv_in_img=1; break; }
       done
       [ "$drv_in_img" -eq 1 ] \
-        || { echo "::error::[zero-common] 产物 manifest 中无 mt76 无线驱动，刷机后将无无线"; missing=1; }
+        || { echo "::error::[zero-common] 产物 manifest 中无 mt76 无线驱动，刷机后将无无线"; \
+             log "manifest 目录=$BIN 文件=$(echo "$mans" | tr ' ' '\n' | wc -l)"; \
+             grep -hE '^(kmod-mt|mt76|wpad|hostapd|luci-theme-argon)' $mans 2>/dev/null | head -30 \
+               | sed 's/^/  [manifest] /' || true; \
+             missing=1; }
     fi
   fi
 }
