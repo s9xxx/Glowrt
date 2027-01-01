@@ -633,6 +633,9 @@ check_mtk798x_wifi() {
     if [ -n "$mans" ]; then
       for d in kmod-mt7915e kmod-mt7996e kmod-mt7992 kmod-mt7990 kmod-mt7988; do
         grep -qs "^${d} " $mans && { drv_in_img=1; break; }
+        # =y 表示驱动已内建进内核镜像（不会出现在包 manifest 中）；
+        # 配方全局强制 kmod-mt7915e/kmod-mt7996e=y 后须放行该形态。
+        grep -qE "^CONFIG_PACKAGE_${d}=y$" "$CFG" && { drv_in_img=1; log "mtk798x WiFi：${d}=y 已内建进内核"; break; }
       done
       [ "$drv_in_img" -eq 1 ] \
         || { echo "::error::[zero-common] 产物 manifest 中无 mt76 无线驱动，刷机后将无无线"; \
