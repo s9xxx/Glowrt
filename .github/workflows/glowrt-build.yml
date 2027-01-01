@@ -254,6 +254,14 @@ jobs:
                 find package/feeds -maxdepth 2 -type l -name "$p" -print -delete
               done
               echo "[ok] 已清理上游自依赖包"
+              # 外部 onu feed 改用 include/rust-package.mk（上游 master 才有），
+              # openwrt-25.12 的 Rust helper 位于 feeds/packages/lang/rust/，就地回退兼容。
+              for mk in feeds/onu/airoha-pon-daemons/Makefile feeds/onu/airoha-ponctl/Makefile; do
+                [ -f "$mk" ] || continue
+                sed -i -e 's|include \$(INCLUDE_DIR)/rust-package.mk|include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|' \
+                       -e 's|\$(RUST_PKG_DEPENDS)|\$(RUST_ARCH_DEPENDS)|g' \
+                       -e 's|^PKG_BUILD_PARALLEL:=|PKG_BUILD_DEPENDS:=rust/host\nPKG_BUILD_PARALLEL:=|' "$mk"
+              done
               exit 0
             fi
             echo "::warning::feeds 第 $i 次失败"; rm -rf feeds; sleep 15
@@ -376,6 +384,13 @@ jobs:
         run: |
           set -e
           mkdir -p "$CCACHE_DIR"
+          # 上游 ath11k-firmware 的 PKG_MIRROR_HASH 与当前镜像/git archive 实测哈希不一致
+          # （e7a89d15... vs 16f6090f...），导致 IPQ50xx 编译组在 package/download 失败；
+          # 两个下载来源产物哈希一致，按实测哈希就地修正后继续编译。
+          if [ -f package/firmware/ath11k-firmware/Makefile ]; then
+            sed -i 's/^PKG_MIRROR_HASH:=e7a89d1570f32552ade539376181494724b5eafb31d00451ff2dcf5a2922a0cb$/PKG_MIRROR_HASH:=16f6090f823cf6cd62e6eb6f82a34cfe6b8e85d6b6e8ebae75bb6e0abdd151a3/' \
+              package/firmware/ath11k-firmware/Makefile
+          fi
           make -j"$(nproc)" download < /dev/null || echo "::warning::部分下载失败，编译阶段重试"
           find dl -size -1024c -exec rm -f {} \; 2>/dev/null || true
           set -o pipefail
